@@ -9,15 +9,49 @@ function Arrow() {
 function Gallery({ frames, title }) {
   const [active, setActive] = useState(0)
   const [zoomed, setZoomed] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const requested = useRef(0)
+  const requestId = useRef(0)
   const current = frames[active]
-  const move = (delta) => { setActive((value) => (value + delta + frames.length) % frames.length); setZoomed(false) }
+
+  useEffect(() => {
+    if (frames.length < 2) return
+    for (const offset of [-1, 1]) {
+      const index = (active + offset + frames.length) % frames.length
+      const image = new Image()
+      image.src = assetUrl(frames[index].src)
+      image.decode?.().catch(() => {})
+    }
+  }, [active, frames])
+
+  const select = (index) => {
+    const next = (index + frames.length) % frames.length
+    requested.current = next
+    const token = ++requestId.current
+    if (next === active) { setLoading(false); return }
+    setLoading(true)
+    const image = new Image()
+    image.src = assetUrl(frames[next].src)
+    const ready = image.decode ? image.decode() : new Promise((resolve, reject) => {
+      if (image.complete) { if (image.naturalWidth) resolve(); else reject() }
+      else { image.onload = resolve; image.onerror = reject }
+    })
+    ready.then(() => {
+      if (token !== requestId.current) return
+      setActive(next)
+      setZoomed(false)
+      setLoading(false)
+    }).catch(() => { if (token === requestId.current) setLoading(false) })
+  }
+  const move = (delta) => select(requested.current + delta)
 
   return <div className="detail-gallery" onKeyDown={(event) => {
     if (event.key === 'ArrowRight') move(1)
     if (event.key === 'ArrowLeft') move(-1)
   }}>
     <div className={zoomed ? 'gallery-stage is-zoomed' : 'gallery-stage'}>
-      <img key={current.src} src={assetUrl(current.src)} alt={current.alt} />
+      <img src={assetUrl(current.src)} alt={current.alt} />
+      {loading && <span className="gallery-loading" role="status">LOADING IMAGE…</span>}
     </div>
     <div className="gallery-toolbar">
       <div><span className="micro-label">{current.caption}</span><p>{title} / {String(active + 1).padStart(2, '0')} OF {String(frames.length).padStart(2, '0')}</p></div>
@@ -27,7 +61,7 @@ function Gallery({ frames, title }) {
       </div>
     </div>
     {frames.length > 1 && <div className="gallery-progress" role="group" aria-label="Choose image">
-      {frames.map((frame, index) => <button key={frame.src} type="button" className={active === index ? 'is-active' : ''} onClick={() => { setActive(index); setZoomed(false) }} aria-label={`Show image ${index + 1} of ${frames.length}`} aria-current={active === index ? 'true' : undefined} />)}
+      {frames.map((frame, index) => <button key={frame.src} type="button" className={active === index ? 'is-active' : ''} onClick={() => select(index)} aria-label={`Show image ${index + 1} of ${frames.length}`} aria-current={active === index ? 'true' : undefined} />)}
     </div>}
   </div>
 }

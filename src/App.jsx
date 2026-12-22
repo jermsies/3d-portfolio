@@ -72,6 +72,13 @@ function DirectoryRail({ mode, directory, onSelect }) {
 
 function HomeScreen({ featuredIndex, onFeatureChange }) {
   const project = featuredWork[featuredIndex]
+  useEffect(() => {
+    featuredWork.forEach(work => {
+      const image = new Image()
+      image.src = assetUrl(work.image)
+      image.decode?.().catch(() => {})
+    })
+  }, [])
   return <div className="screen-home">
     <div className="screen-topline"><span>BOOT COMPLETE / PERSONAL ARCHIVE</span><span className="screen-live"><i /> SYSTEM READY</span></div>
     <div className="home-grid">
@@ -84,7 +91,7 @@ function HomeScreen({ featuredIndex, onFeatureChange }) {
       </div>
       <div className="home-feature">
         <div className="home-feature-head"><span><i /> FEATURED FILE / {String(featuredIndex + 1).padStart(2, '0')}</span><span>PREVIEW MONITOR</span></div>
-        <a className="home-feature-image" href={`#project/${project.id}`} aria-label={`Open ${project.title}`}><img key={project.id} src={assetUrl(project.image)} alt={project.imageAlt} /><span className="monitor-scan" /><span className="feature-open">OPEN FILE <Arrow /></span></a>
+        <a className="home-feature-image" href={`#project/${project.id}`} aria-label={`Open ${project.title}`}><img src={assetUrl(project.image)} alt={project.imageAlt} /><span className="monitor-scan" /><span className="feature-open">OPEN FILE <Arrow /></span></a>
         <div className="home-feature-foot"><div><small>{project.category}</small><strong>{project.title}</strong></div><div className="feature-transport"><button type="button" onClick={() => onFeatureChange((featuredIndex - 1 + featuredWork.length) % featuredWork.length)} aria-label="Previous featured work">‹</button><span>{featuredIndex + 1} / {featuredWork.length}</span><button type="button" onClick={() => onFeatureChange((featuredIndex + 1) % featuredWork.length)} aria-label="Next featured work">›</button></div></div>
       </div>
     </div>
@@ -105,7 +112,7 @@ function ArchiveScreen({ directory }) {
   return <div className="screen-archive">
     <div className="screen-topline"><span>{`A:\\WORK\\${selected.path}`}</span><span>{String(selected.items.length).padStart(2, '0')} RECORDS LOADED</span></div>
     <div className="archive-screen-heading"><span className="screen-overline">PROJECT MEMORY / DIRECTORY {selected.number}</span><h1>{selected.label}<span>_</span></h1><p>Select any file to view the work, images and playable media.</p></div>
-    {groups.map(group => <section className="file-group" key={group.id} aria-labelledby={`group-${group.id}`}>
+    {groups.map(group => <section className={`file-group file-group-${group.id}`} key={group.id} aria-labelledby={`group-${group.id}`}>
       <div className="file-group-heading"><h2 id={`group-${group.id}`}>{group.number} / {group.label}</h2><span>{String(group.items.length).padStart(2, '0')} FILES</span></div>
       <div className="file-grid">{group.items.map(project => <FileCard key={project.id} project={project} index={allWork.indexOf(project)} />)}</div>
     </section>)}

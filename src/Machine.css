@@ -134,7 +134,7 @@
 .home-feature-head span:first-child { display: flex; align-items: center; gap: 7px; color: var(--amber); }
 .home-feature-head i { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 7px var(--amber); }
 .home-feature-image { position: relative; display: block; aspect-ratio: 1.25; overflow: hidden; background: #030604; }
-.home-feature-image img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; filter: saturate(.78) contrast(1.13); transition: transform .3s, filter .3s; }
+.home-feature-image img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; filter: saturate(.78) contrast(1.13); transition: transform .3s, filter .3s; }
 .home-feature-image:hover img { transform: scale(1.035); filter: saturate(1) contrast(1.1); }
 .monitor-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.25) 4px 4px), linear-gradient(90deg, rgba(230,140,64,.07), transparent 45%, rgba(86,183,161,.05)); }
 .feature-open { position: absolute; right: 13px; bottom: 13px; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid #e9c98a; border-radius: 3px; background: #171c16; color: #f0d48d; font-size: 9px; font-weight: 600; letter-spacing: .07em; }
@@ -153,11 +153,12 @@
 .file-group-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid #3c5140; color: var(--amber); font-size: 10px; font-weight: 600; letter-spacing: .09em; }
 .file-group-heading h2 { font: inherit; }
 .file-group-heading span { color: #82947f; }
-.file-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.file-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
 .file-card { display: block; min-width: 0; overflow: hidden; border: 1px solid #526553; border-radius: 5px; background: #101c15; box-shadow: 0 3px 0 #020603, inset 0 1px 0 #72806b; transition: border-color .18s, transform .18s, box-shadow .18s; }
 .file-card:hover, .file-card:focus-visible { transform: translateY(-3px); border-color: var(--amber); box-shadow: 0 6px 0 #020603, 0 0 15px rgba(227,184,101,.12); }
 .file-thumb { position: relative; aspect-ratio: 1.52; overflow: hidden; background: #040806; }
-.file-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; filter: saturate(.8) contrast(1.1); transition: transform .25s; }
+.file-group-illustration .file-thumb { aspect-ratio: 1.05; }
+.file-thumb img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; filter: saturate(.8) contrast(1.1); transition: transform .25s; }
 .file-card:hover .file-thumb img { transform: scale(1.04); }
 .file-id { position: absolute; top: 8px; left: 8px; padding: 5px 7px; border: 1px solid #a5b59a; border-radius: 2px; background: rgba(9,17,12,.87); color: #e7eacb; font-size: 8px; font-weight: 600; letter-spacing: .06em; }
 .file-info { display: grid; gap: 5px; padding: 12px; }
@@ -248,6 +249,7 @@
   .directory-key-label { grid-column: 1 / -1; grid-row: 2; font-size: 15px; }
   .directory-key-count { grid-column: 2; grid-row: 1; }
   .display-screen { height: auto; min-height: 550px; overflow: visible; }
+  .file-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 720px) {
   .machine-page { padding: 0; background: #0a0c09; }
@@ -451,10 +453,15 @@
 .machine-page .detail-visual { background: #080806; }
 .machine-page .detail-copy { background: #15130f; }
 .machine-page .detail-bottom { border-color: #544a37; background: #242119; }
+.machine-page .gallery-stage { position: relative; border-color: #5a503b; background: #080806; }
+.gallery-loading { position: absolute; top: 11px; right: 11px; padding: 7px 9px; border: 1px solid var(--amber); background: #0b0b09; color: var(--amber); font-size: 9px; font-weight: 600; letter-spacing: .08em; }
+.machine-page .gallery-buttons button:hover, .machine-page .detail-topbar button:hover { border-color: var(--amber); color: var(--amber); }
+.machine-page .gallery-progress button.is-active, .machine-page .detail-rule { background: var(--amber); }
 
 @media (min-width: 1121px) {
-  .machine-page { padding: 0; }
-  .machine-shell { display: flex; flex-direction: column; height: 100vh; min-height: 680px; }
+  .machine-page { --machine-gutter: clamp(14px, 1.7vw, 26px); padding: var(--machine-gutter); }
+  .machine-shell { display: flex; flex-direction: column; width: min(100%, 1600px); height: calc(100vh - 2 * var(--machine-gutter)); min-height: 650px; border-radius: 8px; }
+  .machine-shell::before { border-radius: 6px; }
   .machine-top { flex: none; min-height: 70px; }
   .machine-main { flex: 1; min-height: 0; grid-template-columns: clamp(180px, 14vw, 220px) minmax(0, 1fr) clamp(205px, 16vw, 250px); gap: 10px; padding: 13px 14px; }
   .machine-mode-rail, .machine-directory-rail { display: flex; flex-direction: column; }
@@ -475,6 +482,8 @@
 }
 
 @media (max-width: 540px) {
+  .machine-page { padding: 6px; }
+  .machine-shell { border-radius: 4px; }
   .machine-top { min-height: 57px; }
   .machine-main { gap: 7px; padding: 8px 6px; }
   .machine-mode-rail, .machine-directory-rail { padding: 8px; }
