@@ -51,7 +51,7 @@ function EmbeddedMedia({ project, media }) {
   return null
 }
 
-export default function ProjectDetail({ project, index, total, previousId, nextId, onDismiss }) {
+export default function ProjectDetail({ project, directory, index, total, previousId, nextId, onDismiss }) {
   const dialog = useRef(null)
   const media = projectMedia[project.id] || {}
   const hasPlayer = Boolean(media.playUrl || media.youtubeId || project.url.includes('youtube.com/watch'))
@@ -68,7 +68,7 @@ export default function ProjectDetail({ project, index, total, previousId, nextI
   }, [])
 
   return <dialog ref={dialog} className="project-dialog" aria-labelledby="project-dialog-title" onCancel={(event) => { event.preventDefault(); onDismiss() }} onClick={(event) => { if (event.target === event.currentTarget) onDismiss() }}>
-    <div className="detail-topbar"><span><i className="record-dot" /> PROJECT FILE / {String(index + 1).padStart(3, '0')} OF {String(total).padStart(3, '0')}</span><button type="button" onClick={onDismiss} aria-label="Close project details" autoFocus>CLOSE ×</button></div>
+    <div className="detail-topbar"><span className="detail-file-path"><i className="record-dot" /> {`A:\\WORK\\${directory}\\FILE_${String(index + 1).padStart(3, '0')}`}</span><span className="detail-top-actions"><span>{String(index + 1).padStart(3, '0')} / {String(total).padStart(3, '0')}</span><button type="button" onClick={onDismiss} aria-label="Close project details" autoFocus>BACK TO ARCHIVE ×</button></span></div>
     <div className="detail-layout">
       <div className="detail-visual">
         {hasPlayer && <EmbeddedMedia project={project} media={media} />}
