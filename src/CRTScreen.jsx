@@ -27,7 +27,7 @@ void main() {
   vec2 centered = v_uv * 2.0 - 1.0;
   float vignette = smoothstep(0.55, 1.75, dot(centered, centered));
   float opacity = 0.01 + line * 0.07 + noise * 0.025 + vignette * 0.018;
-  gl_FragColor = vec4(vec3(0.18, 0.16, 0.12), opacity);
+  gl_FragColor = vec4(vec3(0.0), opacity);
 }`
 
 function compile(gl, type, source) {
@@ -130,10 +130,28 @@ export default function CRTScreen({ targetRef, local = false, mediaSelector = '.
       target.querySelectorAll(mediaSelector).forEach(media => {
         if (rectangles.length === MAX_MEDIA) return
         const rect = media.getBoundingClientRect()
-        const left = Math.max(area.left, rect.left)
-        const top = Math.max(area.top, rect.top)
-        const right = Math.min(area.right, rect.right)
-        const bottom = Math.min(area.bottom, rect.bottom)
+        let left = Math.max(area.left, rect.left)
+        let top = Math.max(area.top, rect.top)
+        let right = Math.min(area.right, rect.right)
+        let bottom = Math.min(area.bottom, rect.bottom)
+        if (right <= left || bottom <= top) return
+        // A media box outside a scroll port is not painted there, so its clear area must stop there too.
+        for (let ancestor = media.parentElement; ancestor && ancestor !== target; ancestor = ancestor.parentElement) {
+          const style = getComputedStyle(ancestor)
+          const clipX = /^(auto|scroll|hidden|clip)$/.test(style.overflowX)
+          const clipY = /^(auto|scroll|hidden|clip)$/.test(style.overflowY)
+          if (!clipX && !clipY) continue
+          const clipBounds = ancestor.getBoundingClientRect()
+          if (clipX) {
+            left = Math.max(left, clipBounds.left + ancestor.clientLeft)
+            right = Math.min(right, clipBounds.left + ancestor.clientLeft + ancestor.clientWidth)
+          }
+          if (clipY) {
+            top = Math.max(top, clipBounds.top + ancestor.clientTop)
+            bottom = Math.min(bottom, clipBounds.top + ancestor.clientTop + ancestor.clientHeight)
+          }
+          if (right <= left || bottom <= top) return
+        }
         if (right <= left || bottom <= top) return
         rectangles.push([left - area.left, top - area.top, right - area.left, bottom - area.top, area.width, area.height])
       })
