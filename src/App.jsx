@@ -3,6 +3,7 @@ import { animations, assetUrl, games, illustrations, site, threeD } from './cont
 import ProjectDetail from './ProjectDetail'
 import ScrollRail from './ScrollRail'
 import CRTScreen from './CRTScreen'
+import CRTCanvasHome from './CRTCanvasHome'
 import './App.css'
 import './Machine.css'
 
@@ -24,6 +25,7 @@ const directories = [
 
 function readRoute() {
   const hash = window.location.hash.slice(1)
+  if (hash === 'crt-proof') return { mode: 'home', proof: true }
   if (hash.startsWith('project/')) return { mode: 'work', projectId: hash.slice(8) }
   if (hash === 'work' || hash.startsWith('work/')) {
     const requested = hash.split('/')[1] || 'all'
@@ -184,8 +186,8 @@ export default function App() {
         <main className="machine-display" aria-label="Portfolio display">
           <div className="display-bezel"><Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
           <div className="display-content-wrap">
-            <div className="display-screen" id="primary-display-content" ref={screenRef} key="primary-display" tabIndex={0} aria-label="Primary display content">
-              {route.mode === 'home' && <HomeScreen featuredIndex={featuredIndex} onFeatureChange={setFeaturedIndex} />}
+            <div className={`display-screen${route.proof ? ' is-crt-proof' : ''}`} id="primary-display-content" ref={screenRef} key="primary-display" tabIndex={0} aria-label="Primary display content">
+              {route.proof ? <CRTCanvasHome enabled={crtEnabled} featuredWork={featuredWork} /> : route.mode === 'home' && <HomeScreen featuredIndex={featuredIndex} onFeatureChange={setFeaturedIndex} />}
               {route.mode === 'work' && <ArchiveScreen directory={directory} />}
               {route.mode === 'about' && <AboutScreen />}
               {route.mode === 'elsewhere' && <ElsewhereScreen />}
@@ -198,7 +200,7 @@ export default function App() {
       </div>
       <footer className="machine-bottom"><div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
     </div>
-    {crtEnabled && !project && <CRTScreen targetRef={pageRef} />}
+    {crtEnabled && !project && !route.proof && <CRTScreen targetRef={pageRef} />}
     {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} crtEnabled={crtEnabled} />}
   </div>
 }

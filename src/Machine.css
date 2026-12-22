@@ -394,6 +394,19 @@
 .machine-display { position: relative; border-color: #181917; border-radius: 4px; background: #020302; box-shadow: 0 0 0 1px #70695a, 0 5px 0 #050505, inset 0 0 0 2px #000, inset 0 0 25px #000; }
 .display-content-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
 .crt-screen-layer { position: fixed; z-index: 20; inset: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
+.display-screen.is-crt-proof { display: flex; align-items: center; justify-content: center; padding: 8px; background: #020303; }
+.crt-canvas-home { position: relative; flex: none; width: min(100%, 1030px); aspect-ratio: 8 / 5; border: 1px solid #26261c; background: #020303; box-shadow: 0 0 0 7px #060706, 0 0 0 9px #454232; }
+.crt-canvas-home canvas { display: block; width: 100%; height: 100%; }
+.crt-hotspot { position: absolute; z-index: 1; display: block; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.crt-hotspot:hover, .crt-hotspot:focus-visible { outline: 2px solid rgba(242, 207, 85, .85); outline-offset: -2px; }
+.crt-hotspot-archive { left: 4.5%; top: 64.25%; width: 33.75%; height: 9.5%; }
+.crt-hotspot-feature { left: 58.9%; top: 27%; width: 34.4%; height: 32.5%; }
+.crt-hotspot-bank { left: 58.9%; top: 61.25%; width: 34.4%; height: 14.25%; }
+.crt-hotspot-nav { top: 83%; height: 6.5%; }
+.crt-hotspot-home { left: 3.9%; width: 18%; }
+.crt-hotspot-work { left: 23.6%; width: 19%; }
+.crt-hotspot-about { left: 47.7%; width: 18%; }
+.crt-hotspot-links { left: 70%; width: 17%; }
 .project-dialog .crt-screen-local { position: absolute; z-index: 20; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
 .display-bezel { border-color: #030303; background: linear-gradient(#373630, #1d1d1b); color: #d4c9a6; }
 .display-resolution { color: #8e866c; }
