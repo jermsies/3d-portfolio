@@ -546,64 +546,44 @@
 .fx-toggle-slot i { position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border: 1px solid #a69d85; background: #77705d; box-shadow: 0 1px 2px #000; transition: transform .15s, background .15s; }
 .fx-toggle[aria-pressed="true"] .fx-toggle-slot i { transform: translateX(13px); border-color: #dfc572; background: #a98836; }
 .fx-toggle[aria-pressed="true"] strong { color: var(--amber); }
-.machine-page.fx-on .machine-top::after,
-.machine-page.fx-on .machine-mode-rail::after,
-.machine-page.fx-on .machine-directory-rail::after,
-.machine-page.fx-on .machine-bottom::after,
-.machine-page.fx-on .display-bezel::after,
-.machine-page.fx-on .display-lip::after,
-.machine-page.fx-on .screen-topline::after,
-.machine-page.fx-on .home-copy::after,
-.machine-page.fx-on .archive-screen-heading::after,
-.machine-page.fx-on .file-info::after,
-.machine-page.fx-on .detail-topbar::after,
-.machine-page.fx-on .detail-copy::after,
-.machine-page.fx-on .detail-bottom::after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  opacity: .15;
-  background: repeating-conic-gradient(rgba(193, 158, 81, .18) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
-  clip-path: polygon(0 0, 100% 0, 100% 30%, 99.8% 30%, 100% 32%, 100% 100%, 0 100%);
-  animation: interface-jitter 9s steps(1, end) infinite;
-}
-.machine-page.fx-on .display-bezel,
-.machine-page.fx-on .display-lip,
 .machine-page.fx-on .screen-topline,
 .machine-page.fx-on .home-copy,
 .machine-page.fx-on .archive-screen-heading,
 .machine-page.fx-on .file-info,
-.machine-page.fx-on .detail-topbar,
-.machine-page.fx-on .detail-copy,
-.machine-page.fx-on .detail-bottom { position: relative; }
-.machine-page.fx-on .machine-brand strong,
-.machine-page.fx-on .mode-key-name,
-.machine-page.fx-on .directory-key-label,
-.machine-page.fx-on .home-copy h1,
-.machine-page.fx-on .archive-screen-heading h1,
-.machine-page.fx-on .detail-copy h2 { text-shadow: 1px 0 rgba(183, 59, 42, .25), -1px 0 rgba(75, 157, 166, .2); }
-.machine-page.fx-off .machine-brand strong,
-.machine-page.fx-off .home-copy h1 { text-shadow: none; }
-@keyframes interface-jitter {
-  0%, 92%, 94%, 97%, 100% { transform: translate(0, 0); clip-path: polygon(0 0, 100% 0, 100% 30%, 99.8% 30%, 100% 32%, 100% 100%, 0 100%); }
-  93% { transform: translate(1px, 0); clip-path: polygon(0 0, 99.4% 0, 100% 1%, 100% 30%, 99.2% 30%, 100% 32%, 100% 100%, 0 100%); }
-  96% { transform: translate(-1px, 1px); clip-path: polygon(0 0, 100% 0, 99.5% 1%, 100% 30%, 99.5% 30%, 100% 32%, 100% 100%, 0 100%); }
+.machine-page.fx-on .detail-copy {
+  background-image: url('./psx-dither.svg');
+  background-size: 16px 16px;
+  image-rendering: pixelated;
+}
+.machine-page.fx-on .mode-key,
+.machine-page.fx-on .directory-key,
+.machine-page.fx-on .machine-transport button,
+.machine-page.fx-on .fx-toggle {
+  background: linear-gradient(#211b14 0 17%, #17130f 17% 44%, #0e0d0b 44% 77%, #060606 77%);
+}
+.machine-page.fx-on .mode-key.is-active,
+.machine-page.fx-on .directory-key.is-active { background: linear-gradient(#2b2112 0 14%, #1a140d 14% 58%, #0d0b08 58%); }
+.machine-page.fx-on .mode-key,
+.machine-page.fx-on .directory-key { transition-timing-function: steps(2, end); }
+.machine-page.fx-on .mode-key::before,
+.machine-page.fx-on .directory-key::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(140deg, rgba(103,74,35,.35), transparent 65%);
+  clip-path: polygon(0 0, 46% 0, 37% 8%, 9% 11%, 0 35%);
+}
+.machine-page.fx-on .mode-key:hover::before,
+.machine-page.fx-on .directory-key:hover::before { animation: vertex-snap .24s steps(2, end) both; }
+@keyframes vertex-snap {
+  0% { clip-path: polygon(0 0, 46% 0, 37% 8%, 9% 11%, 0 35%); }
+  50% { clip-path: polygon(0 0, 45% 0, 38% 10%, 8% 12%, 0 34%); }
+  100% { clip-path: polygon(0 0, 47% 0, 36% 7%, 10% 10%, 0 36%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .machine-page.fx-on .machine-top::after,
-  .machine-page.fx-on .machine-mode-rail::after,
-  .machine-page.fx-on .machine-directory-rail::after,
-  .machine-page.fx-on .machine-bottom::after,
-  .machine-page.fx-on .display-bezel::after,
-  .machine-page.fx-on .display-lip::after,
-  .machine-page.fx-on .screen-topline::after,
-  .machine-page.fx-on .home-copy::after,
-  .machine-page.fx-on .archive-screen-heading::after,
-  .machine-page.fx-on .file-info::after,
-  .machine-page.fx-on .detail-topbar::after,
-  .machine-page.fx-on .detail-copy::after,
-  .machine-page.fx-on .detail-bottom::after { animation: none; }
+  .machine-page.fx-on .mode-key:hover::before,
+  .machine-page.fx-on .directory-key:hover::before { animation: none; }
 }
 @media (max-width: 1120px) { .fx-toggle { width: auto; min-width: 126px; margin-top: 0; margin-left: auto; } }
 @media (max-width: 540px) { .fx-toggle { min-width: 0; min-height: 35px; padding: 5px; } .fx-toggle-label { font-size: 7px; } }
@@ -613,3 +593,85 @@ html, body, .gallery-stage, .gallery-progress { scrollbar-color: #8d7138 #11100c
 html::-webkit-scrollbar, body::-webkit-scrollbar, .gallery-stage::-webkit-scrollbar, .gallery-progress::-webkit-scrollbar { width: 12px; height: 12px; }
 html::-webkit-scrollbar-track, body::-webkit-scrollbar-track, .gallery-stage::-webkit-scrollbar-track, .gallery-progress::-webkit-scrollbar-track { background: #11100c; border-left: 1px solid #473d2c; }
 html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .gallery-stage::-webkit-scrollbar-thumb, .gallery-progress::-webkit-scrollbar-thumb { border: 2px solid #11100c; background: #8d7138; box-shadow: inset 1px 0 #c1a260; }
+
+/* A near-black, warm industrial casing: light belongs to the display and active controls. */
+.machine-page {
+  --amber: #d0aa4d;
+  --phosphor: #e6d391;
+  --signal: #d0aa4d;
+  --machine-line: #302a21;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(91, 51, 19, .1), transparent 50%),
+    radial-gradient(circle, rgba(127, 97, 42, .15) 1px, transparent 1.5px) 0 0 / 18px 18px,
+    #020202;
+}
+.machine-shell {
+  border-color: #3c3328;
+  background: linear-gradient(135deg, #211910, #0b0a09 5%, #050505 46%, #0b0908 94%, #261b12);
+  box-shadow: inset 0 1px 0 #63543b, inset 0 -5px 14px #000, 0 18px 65px #000, 0 0 0 5px #030303;
+}
+.machine-shell::before { border-color: rgba(135, 107, 60, .12); }
+.machine-top { border-color: #010101; box-shadow: 0 1px 0 #413527; }
+.machine-top-vents { background: repeating-linear-gradient(90deg, #020202 0 5px, #211a13 5px 8px); box-shadow: inset 0 3px 7px #000, 0 1px 0 #3c3123; }
+.machine-mode-rail, .machine-directory-rail {
+  border-color: #332b21;
+  background: linear-gradient(145deg, #17120e, #080808 36%, #050505 78%, #0c0907);
+  box-shadow: inset 0 1px 0 #5a4932, inset 0 -4px 9px #000, 0 3px 0 #010101;
+}
+.rail-heading { border-color: #32291e; color: #b9a888; }
+.mode-key, .directory-key {
+  position: relative;
+  border-color: #4b3d2d;
+  background: linear-gradient(#1c1712, #0c0b09 62%, #050505);
+  color: #cfc2aa;
+  box-shadow: inset 0 1px 0 #62513a, inset 0 -4px 5px #000, 0 4px 0 #020202;
+}
+.mode-key.is-active, .directory-key.is-active {
+  border-color: #b39143;
+  background: linear-gradient(#271f14, #100e0a 70%);
+  box-shadow: inset 0 2px 8px #000, 0 1px 0 #000, 0 0 10px rgba(145, 99, 28, .12);
+}
+.machine-display { border-color: #11100e; background: #010101; box-shadow: 0 0 0 1px #534332, 0 5px 0 #000, inset 0 0 0 2px #000, inset 0 0 30px #000; }
+.display-bezel { background: linear-gradient(#211b15, #0e0d0b); border-color: #010101; color: #c4b190; }
+.display-screen {
+  background:
+    radial-gradient(ellipse at 50% 14%, rgba(71, 43, 20, .24), transparent 49%),
+    radial-gradient(ellipse at 50% 50%, #0b0a08 0, #050505 48%, #010101 100%);
+  color: #e8ddc9;
+}
+.screen-home {
+  background:
+    linear-gradient(90deg, rgba(2,2,2,.58), rgba(2,2,2,.38) 51%, rgba(2,2,2,.56)),
+    url('./psx-room.svg') center center / cover no-repeat;
+}
+.display-lip { border-color: #3d3021; background: linear-gradient(#1a1611, #090909); color: #a99a7f; }
+.machine-bottom { border-color: #342a1e; }
+.machine-page .project-dialog { border-color: #2a2118; background: #040404; box-shadow: 0 0 0 1px #6b5233, 0 35px 100px #000, inset 0 0 22px #000; }
+.machine-page .detail-topbar { border-color: #3a2e20; background: linear-gradient(#211a13, #0b0a08); }
+.machine-page .detail-copy { background: #0c0a08; }
+.machine-page .detail-bottom { border-color: #3a2e20; background: #14100c; }
+.fx-toggle { border-color: #493a26; background: linear-gradient(#1c1711, #090908); box-shadow: inset 0 1px #57432a, 0 3px #000; }
+.fx-toggle-slot { border-color: #5e482a; }
+.machine-page.fx-on .machine-mode-rail,
+.machine-page.fx-on .machine-directory-rail,
+.machine-page.fx-on .machine-top,
+.machine-page.fx-on .machine-bottom,
+.machine-page.fx-on .display-bezel,
+.machine-page.fx-on .display-lip,
+.machine-page.fx-on .detail-topbar,
+.machine-page.fx-on .detail-bottom {
+  background-image:
+    url('./psx-dither.svg'),
+    linear-gradient(145deg, #241b12 0 12%, #17120d 12% 28%, #0d0b09 28% 64%, #050505 64%);
+  background-size: 16px 16px, auto;
+  background-repeat: repeat, no-repeat;
+  image-rendering: pixelated;
+}
+.machine-page.fx-on .display-screen {
+  background-image:
+    url('./psx-dither.svg'),
+    radial-gradient(ellipse at 50% 16%, #17110a, #090807 42%, #020202 82%);
+  background-size: 16px 16px, auto;
+  background-repeat: repeat, no-repeat;
+  image-rendering: pixelated;
+}
