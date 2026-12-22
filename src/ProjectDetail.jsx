@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { assetUrl } from './content'
 import { projectMedia } from './projectMedia'
-import PSXSurface from './PSXSurface'
 import ScrollRail from './ScrollRail'
 
 function Arrow() {
@@ -114,7 +113,7 @@ function EmbeddedMedia({ project, media }) {
   return null
 }
 
-export default function ProjectDetail({ project, directory, index, total, previousId, nextId, onDismiss, fxEnabled }) {
+export default function ProjectDetail({ project, directory, index, total, previousId, nextId, onDismiss }) {
   const dialog = useRef(null)
   const detailScrollRef = useRef(null)
   const media = projectMedia[project.id] || {}
@@ -132,7 +131,7 @@ export default function ProjectDetail({ project, directory, index, total, previo
   }, [])
 
   return <dialog ref={dialog} className="project-dialog" aria-labelledby="project-dialog-title" onCancel={(event) => { event.preventDefault(); onDismiss() }} onClick={(event) => { if (event.target === event.currentTarget) onDismiss() }}>
-    <div className="detail-topbar">{fxEnabled && <PSXSurface tone="bar" />}<span className="detail-file-path"><i className="record-dot" /> {`A:\\WORK\\${directory}\\FILE_${String(index + 1).padStart(3, '0')}`}</span><span className="detail-top-actions"><span>{String(index + 1).padStart(3, '0')} / {String(total).padStart(3, '0')}</span><button type="button" onClick={onDismiss} aria-label="Close project details" autoFocus>BACK TO ARCHIVE ×</button></span></div>
+    <div className="detail-topbar"><span className="detail-file-path"><i className="record-dot" /> {`A:\\WORK\\${directory}\\FILE_${String(index + 1).padStart(3, '0')}`}</span><span className="detail-top-actions"><span>{String(index + 1).padStart(3, '0')} / {String(total).padStart(3, '0')}</span><button type="button" onClick={onDismiss} aria-label="Close project details" autoFocus>BACK TO ARCHIVE ×</button></span></div>
     <div className="detail-body-frame">
     <div className="detail-scroll-content" id="project-detail-scroll" ref={detailScrollRef} tabIndex={0} aria-label="Project details">
     <div className="detail-layout">
@@ -141,7 +140,6 @@ export default function ProjectDetail({ project, directory, index, total, previo
         {frames.length > 0 && <Gallery frames={frames} title={project.title} />}
       </div>
       <div className="detail-copy">
-        {fxEnabled && <PSXSurface tone="panel" />}
         <p className="eyebrow">{project.category}</p>
         <h2 id="project-dialog-title">{project.title}</h2>
         <div className="detail-rule" />
@@ -152,7 +150,7 @@ export default function ProjectDetail({ project, directory, index, total, previo
         <div className="detail-source"><span className="detail-section-label">PUBLISHED AT {source}</span><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{videoSource ? 'WATCH ON YOUTUBE' : project.destination} <Arrow /></a>{videoSource && <a className="source-secondary" href={project.url} target="_blank" rel="noopener noreferrer">VIEW ORIGINAL PORTFOLIO <Arrow /></a>}</div>
       </div>
     </div>
-    <div className="detail-bottom">{fxEnabled && <PSXSurface tone="bar" />}<a href={`#project/${previousId}`}>← PREVIOUS FILE</a><span>JERMAINE TANG / WORK ARCHIVE</span><a href={`#project/${nextId}`}>NEXT FILE →</a></div>
+    <div className="detail-bottom"><a href={`#project/${previousId}`}>← PREVIOUS FILE</a><span>JERMAINE TANG / WORK ARCHIVE</span><a href={`#project/${nextId}`}>NEXT FILE →</a></div>
     </div>
     <ScrollRail scrollRef={detailScrollRef} contentKey={project.id} controlsId="project-detail-scroll" label="Project details" className="detail-scroll-rail" />
     </div>
