@@ -1,16 +1,28 @@
-# React + Vite
+# Playfield — Creative Archive
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive creative portfolio with a restrained retro-horror interface. The opening scene is a low-poly, pixel-rendered forest environment built with React Three Fiber and Three.js.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+~~~sh
+npm install
+npm run dev
+~~~
 
-## React Compiler
+Open the URL printed by Vite. The project is configured for the `/3d-portfolio/` base path.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+~~~sh
+npm run build
+npm run preview
+npm run lint
+~~~
 
-## Expanding the ESLint configuration
+## Customize
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Edit `src/content.js` to change the portfolio name, contact email and project descriptions.
+- Edit the profile copy in `src/App.jsx`.
+- The interactive scene lives in `src/EnvironmentStage.jsx`. Drag the viewport or use the controls beneath it to change the view.
+- Project illustrations are in `src/ProjectArt.jsx`.
+- Colors and typography are defined in `src/index.css` and `src/App.css`.
+
+The included projects, name and email are placeholders. Replace them with your own work and contact details before publishing. A static illustration is shown when WebGL is unavailable.
