@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { animations, assetUrl, games, illustrations, site, threeD } from './content'
 import ProjectDetail from './ProjectDetail'
+import PSXSurface from './PSXSurface'
 import ScrollRail from './ScrollRail'
 import './App.css'
 import './Machine.css'
@@ -42,9 +43,11 @@ function Screw() {
 
 function ModeRail({ mode, fxEnabled, onToggleFx }) {
   return <aside className="machine-mode-rail" aria-label="Machine modes">
+    {fxEnabled && <PSXSurface tone="panel" />}
     <div className="rail-heading"><span>MODE SELECT</span><span>01—04</span></div>
     <div className="mode-keys">
       {modes.map(item => <a key={item.id} className={mode === item.id ? 'mode-key is-active' : 'mode-key'} href={item.id === 'home' ? '#home' : `#${item.id}`} aria-current={mode === item.id ? 'page' : undefined}>
+        {fxEnabled && <PSXSurface tone={mode === item.id ? 'active' : 'key'} />}
         <span className="mode-key-number">{item.number}</span><span className="mode-key-glyph" aria-hidden="true">{item.glyph}</span><span className="mode-key-name">{item.label}</span><span className="mode-key-led" aria-hidden="true" />
       </a>)}
     </div>
@@ -56,9 +59,10 @@ function ModeRail({ mode, fxEnabled, onToggleFx }) {
   </aside>
 }
 
-function DirectoryRail({ mode, directory, onSelect }) {
+function DirectoryRail({ mode, directory, onSelect, fxEnabled }) {
   const selected = directories.find(item => item.id === directory) || directories[0]
   return <aside className="machine-directory-rail" aria-label="Work directories">
+    {fxEnabled && <PSXSurface tone="panel" />}
     <div className="utility-lcd">
       <div className="lcd-label">MEMORY BANK <span className="lcd-signal">●</span></div>
       <strong>{mode === 'work' ? selected.label : modes.find(item => item.id === mode)?.label}</strong>
@@ -67,6 +71,7 @@ function DirectoryRail({ mode, directory, onSelect }) {
     <div className="rail-heading"><span>LOAD DIRECTORY</span><span>A:\WORK</span></div>
     <div className="directory-keys">
       {directories.map(item => <button type="button" key={item.id} className={mode === 'work' && directory === item.id ? 'directory-key is-active' : 'directory-key'} onClick={() => onSelect(item.id)} aria-pressed={mode === 'work' && directory === item.id}>
+        {fxEnabled && <PSXSurface tone={mode === 'work' && directory === item.id ? 'active' : 'key'} />}
         <span className="directory-key-num">{item.number}</span><span className="directory-key-label">{item.label}</span><span className="directory-key-count">{String(item.items.length).padStart(2, '0')}</span>
       </button>)}
     </div>
@@ -176,11 +181,12 @@ export default function App() {
 
   return <div className={`machine-page ${fxEnabled ? 'fx-on' : 'fx-off'}`}>
     <div className="machine-shell">
-      <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
+      <header className="machine-top">{fxEnabled && <PSXSurface tone="shell" />}<Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
       <div className="machine-main">
         <ModeRail mode={route.mode} fxEnabled={fxEnabled} onToggleFx={() => setFxEnabled(value => !value)} />
         <main className="machine-display" aria-label="Portfolio display">
-          <div className="display-bezel"><Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
+          {fxEnabled && <PSXSurface tone="display" />}
+          <div className="display-bezel">{fxEnabled && <PSXSurface tone="bar" />}<Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
           <div className="display-screen" id="primary-display-content" ref={screenRef} key="primary-display" tabIndex={0} aria-label="Primary display content">
             {route.mode === 'home' && <HomeScreen featuredIndex={featuredIndex} onFeatureChange={setFeaturedIndex} />}
             {route.mode === 'work' && <ArchiveScreen directory={directory} />}
@@ -188,12 +194,12 @@ export default function App() {
             {route.mode === 'elsewhere' && <ElsewhereScreen />}
           </div>
           <ScrollRail scrollRef={screenRef} contentKey={`${route.mode}-${directory}`} controlsId="primary-display-content" label="Display" />
-          <div className="display-lip"><span><i /> DISPLAY ACTIVE</span><span>{route.mode === 'work' ? 'SCROLL TO EXPLORE ↓' : 'NO SIGNAL LOSS'}</span></div>
+          <div className="display-lip">{fxEnabled && <PSXSurface tone="bar" />}<span><i /> DISPLAY ACTIVE</span><span>{route.mode === 'work' ? 'SCROLL TO EXPLORE ↓' : 'NO SIGNAL LOSS'}</span></div>
         </main>
-        <DirectoryRail mode={route.mode} directory={directory} onSelect={openDirectory} />
+        <DirectoryRail mode={route.mode} directory={directory} onSelect={openDirectory} fxEnabled={fxEnabled} />
       </div>
-      <footer className="machine-bottom"><div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
+      <footer className="machine-bottom">{fxEnabled && <PSXSurface tone="shell" />}<div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
     </div>
-    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} />}
+    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} fxEnabled={fxEnabled} />}
   </div>
 }
