@@ -1,7 +1,7 @@
 export const site = {
   name: 'Jermaine Tang',
-  role: 'Game artist / 2D & 3D animator',
-  intro: 'Games, animation and strange little worlds. I make playful things with a taste for the unsettling.',
+  role: 'Game artist / Illustrator / 2D & 3D animator',
+  intro: 'Games, illustration, animation and strange little worlds. I make playful things with a taste for the unsettling.',
   itch: 'https://jermsies.itch.io/',
   legacy: 'https://jermainefolio.wordpress.com/',
 }
@@ -39,6 +39,42 @@ export const games = [
     imageAlt: 'Pixel art mushroom and bold Moosh Shroom title on a red sky',
     url: 'https://jermsies.itch.io/moosh-shroom',
     destination: 'PLAY ON ITCH.IO',
+  },
+]
+
+export const threeD = [
+  {
+    id: 'fps',
+    title: 'FPS Shooting Animation',
+    category: '3D rigging & animation',
+    detail: 'Maya / Unreal Engine',
+    description: 'A first-person shooting sequence rigged and animated in Maya, then rendered in Unreal Engine.',
+    image: 'https://jermainefolio.wordpress.com/wp-content/uploads/2025/11/fps_slideshow.gif?w=800&h=600&crop=1',
+    imageAlt: 'Frames from the FPS shooting animation',
+    url: 'https://jermainefolio.wordpress.com/2025/11/17/fps-shooting/',
+    destination: 'VIEW PROJECT',
+  },
+  {
+    id: 'transit',
+    title: 'In Transit',
+    category: '3D animation',
+    detail: 'Maya / Nuke / Premiere Pro',
+    description: 'A late-night train ride is interrupted by a ghostly figure. A short animated encounter.',
+    image: 'in-transit.jpg',
+    imageAlt: 'A figure seen from behind in a grainy nighttime train interior',
+    url: 'https://jermainefolio.wordpress.com/2025/11/17/in-transit/',
+    destination: 'VIEW PROJECT',
+  },
+  {
+    id: 'duck',
+    title: 'Murder Duck Vehicle',
+    category: '3D model',
+    detail: 'Maya / Substance Painter / Unreal Engine',
+    description: 'A weathered duck-shaped tow vehicle, modeled, textured and rendered in 3D.',
+    image: 'murder-duck.png',
+    imageAlt: 'Textured yellow duck-shaped tow vehicle on a dark background',
+    url: 'https://jermainefolio.wordpress.com/2025/11/17/duck/',
+    destination: 'VIEW PROJECT',
   },
 ]
 
@@ -122,4 +158,62 @@ export const animations = [
   },
 ]
 
-export const assetUrl = (filename) => import.meta.env.BASE_URL + 'work/' + filename
+export const illustrations = [
+  {
+    id: 'stranger',
+    title: 'Stranger Danger',
+    category: 'Pixel comic',
+    detail: '19-page comic / Photoshop',
+    description: 'A cheerful adventure becomes a psychological horror story about misplaced trust.',
+    image: 'stranger-danger.jpg',
+    imageAlt: 'Dithered black, white and neon artwork for the Stranger Danger comic',
+    url: 'https://jermainefolio.wordpress.com/2025/11/17/stranger-danger/',
+    destination: 'READ COMIC',
+  },
+  {
+    id: 'cat',
+    title: 'Cat Vices',
+    category: 'Digital illustration',
+    detail: 'Photoshop',
+    description: 'Two cats on a balcony after a long day.',
+    image: 'cat-vices.jpg',
+    imageAlt: 'Two cats in a dark scene illuminated by a warm light',
+    url: 'https://jermainefolio.wordpress.com/2025/11/17/cat-vices/',
+    destination: 'VIEW ARTWORK',
+  },
+  {
+    id: 'wunder',
+    title: 'WUNDER',
+    category: 'Game concept art',
+    detail: 'Team project / Character & environment design',
+    description: 'Character and environment concepts for a playful mobile game of minigames and base decoration.',
+    image: 'wunder-map.jpg',
+    imageAlt: 'Colorful illustrated map design for WUNDER',
+    url: 'https://jermainefolio.wordpress.com/2025/11/17/wunder/',
+    destination: 'VIEW PROJECT',
+  },
+  {
+    id: 'contrast',
+    title: 'Contrast',
+    category: 'Digital illustration',
+    detail: 'Procreate',
+    description: 'A towering skeleton and a smaller figure explore strength and vulnerability.',
+    image: 'https://jermainefolio.wordpress.com/wp-content/uploads/2025/07/creativeproject.png?w=768&h=768&crop=1',
+    imageAlt: 'A small skeleton facing an enormous skeletal creature',
+    url: 'https://jermainefolio.wordpress.com/2025/07/17/contrast/',
+    destination: 'VIEW ARTWORK',
+  },
+  {
+    id: 'study',
+    title: 'Leyendecker Study',
+    category: 'Digital painting',
+    detail: 'Photoshop / Self portrait',
+    description: 'A self-portrait study of J.C. Leyendecker’s brushwork and lighting.',
+    image: 'leyendecker-study.jpg',
+    imageAlt: 'Self portrait with pink hair and a pale outfit against a dark background',
+    url: 'https://jermainefolio.wordpress.com/2025/11/17/leyendecker/',
+    destination: 'VIEW ARTWORK',
+  },
+]
+
+export const assetUrl = (filename) => filename.startsWith('http') ? filename : import.meta.env.BASE_URL + 'work/' + filename

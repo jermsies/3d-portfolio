@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { animations, assetUrl, games, site } from './content'
+import { animations, assetUrl, games, illustrations, site, threeD } from './content'
 import './App.css'
 
-const allWork = [...games, ...animations]
+const allWork = [...games, ...threeD, ...animations, ...illustrations]
+const featuredWork = [games[0], threeD[1], illustrations[0], threeD[2]]
 
 function Arrow({ direction = 'up' }) {
   return <svg className="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -38,25 +39,25 @@ function FeaturedWork() {
 
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-    const timer = window.setInterval(() => setActive((current) => (current + 1) % games.length), 8000)
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % featuredWork.length), 8000)
     return () => window.clearInterval(timer)
   }, [paused])
 
-  const project = games[active]
+  const project = featuredWork[active]
 
   return <div className="featured-shell" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-    <div className="featured-head"><span><span className="record-dot" /> CURRENTLY VIEWING</span><span>GAME FILE / 0{active + 1}</span></div>
-    <a className="featured-image-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} on itch.io`}>
+    <div className="featured-head"><span><span className="record-dot" /> CURRENTLY VIEWING</span><span>ARCHIVE FILE / 0{active + 1}</span></div>
+    <a className="featured-image-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title}`}>
       <img key={project.id} src={assetUrl(project.image)} alt={project.imageAlt} fetchPriority={active === 0 ? 'high' : undefined} />
       <span className="image-noise" aria-hidden="true" />
       <span className="featured-open">OPEN FILE <Arrow /></span>
     </a>
     <div className="featured-foot">
-      <div><span className="micro-label">FEATURED GAME / 0{active + 1}</span><h2>{project.title}</h2><p>{project.category}</p></div>
-      <div className="feature-controls" aria-label="Featured game controls">
-        <button type="button" aria-label="Previous featured game" onClick={() => setActive((active - 1 + games.length) % games.length)}>←</button>
-        <span>0{active + 1} / 0{games.length}</span>
-        <button type="button" aria-label="Next featured game" onClick={() => setActive((active + 1) % games.length)}>→</button>
+      <div><span className="micro-label">FEATURED WORK / 0{active + 1}</span><h2>{project.title}</h2><p>{project.category}</p></div>
+      <div className="feature-controls" aria-label="Featured work controls">
+        <button type="button" aria-label="Previous featured work" onClick={() => setActive((active - 1 + featuredWork.length) % featuredWork.length)}>←</button>
+        <span>0{active + 1} / 0{featuredWork.length}</span>
+        <button type="button" aria-label="Next featured work" onClick={() => setActive((active + 1) % featuredWork.length)}>→</button>
       </div>
     </div>
     <div className={paused ? 'feature-progress paused' : 'feature-progress'} key={`${active}-${paused}`} aria-hidden="true"><span /></div>
@@ -67,11 +68,11 @@ function Hero() {
   return <section className="hero page-width" aria-labelledby="hero-title">
     <div className="hero-copy">
       <div className="hero-status"><span className="status-light" /> PORTFOLIO SYSTEM <span className="status-tail">/ ONLINE</span></div>
-      <p className="hero-overline">GAME ARTIST · 2D &amp; 3D ANIMATOR</p>
+      <p className="hero-overline">GAME ART · ILLUSTRATION · ANIMATION</p>
       <h1 id="hero-title"><span>JERMAINE</span><span className="hero-second">TANG<span className="hero-period">.</span></span></h1>
       <div className="hero-description"><span className="hero-cross" aria-hidden="true">✳</span><p>{site.intro}</p></div>
       <a className="primary-link" href="#work">EXPLORE THE WORK <Arrow direction="down" /></a>
-      <p className="hero-index">SCROLL TO EXPLORE <span>↓</span> 001—010</p>
+      <p className="hero-index">SCROLL TO EXPLORE <span>↓</span> 001—{String(allWork.length).padStart(3, '0')}</p>
     </div>
     <FeaturedWork />
   </section>
@@ -79,7 +80,7 @@ function Hero() {
 
 function SignalStrip() {
   return <div className="signal-strip" aria-hidden="true"><div className="signal-track">
-    {Array.from({ length: 4 }, (_, i) => <span key={i}>GAME ART <b>✳</b> ANIMATION <b>✳</b> STRANGE LITTLE WORLDS <b>✳</b> </span>)}
+    {Array.from({ length: 4 }, (_, i) => <span key={i}>GAME ART <b>✳</b> ILLUSTRATION <b>✳</b> ANIMATION <b>✳</b> STRANGE LITTLE WORLDS <b>✳</b> </span>)}
   </div></div>
 }
 
@@ -91,7 +92,7 @@ function ProjectCard({ project, index }) {
       <span className="card-index">FILE_{String(index + 1).padStart(3, '0')}</span>
       <span className="card-action">{project.destination} <Arrow /></span>
     </div>
-    <div className="card-meta"><span>{project.category}</span><span>0{index + 1}</span></div>
+    <div className="card-meta"><span>{project.category}</span><span>{String(index + 1).padStart(2, '0')}</span></div>
     <h3>{project.title}</h3>
     <p className="card-description">{project.description}</p>
     <div className="card-detail">{project.detail}<Arrow /></div>
@@ -100,14 +101,15 @@ function ProjectCard({ project, index }) {
 
 function Work() {
   const [filter, setFilter] = useState('all')
-  const visible = filter === 'games' ? games : filter === 'animation' ? animations : allWork
+  const collections = { all: allWork, games, threeD, animation: animations, illustration: illustrations }
+  const visible = collections[filter]
 
   return <section className="work-section" id="work">
     <div className="page-width">
       <div className="section-topline"><span>01 / SELECTED WORK</span><span>ARCHIVE: {String(allWork.length).padStart(2, '0')} FILES</span></div>
-      <div className="work-heading"><div><p className="eyebrow">PROJECT DIRECTORY</p><h2>THE <em>ARCHIVE</em><span>.</span></h2></div><p>Games and moving images, from offbeat experiments to strange little stories.</p></div>
+      <div className="work-heading"><div><p className="eyebrow">PROJECT DIRECTORY</p><h2>THE <em>ARCHIVE</em><span>.</span></h2></div><p>Games, 3D scenes, moving images and illustrations, from offbeat experiments to strange little stories.</p></div>
       <div className="filter-bar" role="group" aria-label="Filter work">
-        {[['all', 'ALL FILES', allWork.length], ['games', 'GAMES', games.length], ['animation', 'ANIMATION', animations.length]].map(([key, label, count]) =>
+        {[['all', 'ALL FILES', allWork.length], ['games', 'GAMES', games.length], ['threeD', '3D WORK', threeD.length], ['animation', 'ANIMATION', animations.length], ['illustration', 'ILLUSTRATION', illustrations.length]].map(([key, label, count]) =>
           <button type="button" className={filter === key ? 'filter active' : 'filter'} key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>{label} <span>{String(count).padStart(2, '0')}</span></button>
         )}
       </div>
@@ -121,7 +123,7 @@ function About() {
   return <section className="about-section" id="about"><div className="page-width">
     <div className="section-topline"><span>02 / PERSONNEL FILE</span><span>SUBJECT: JERMAINE TANG</span></div>
     <div className="about-layout"><div><p className="eyebrow">BEHIND THE SCREEN</p><h2>HELLO,<br />I'M <span>JERMAINE.</span></h2><div className="about-glyph" aria-hidden="true">✳</div></div>
-      <div className="about-body"><p>I’m a game artist and 2D &amp; 3D animator interested in characters, worlds and visual storytelling. My work moves between solo games, pixel animation and collaborative films.</p><p>I like playful ideas with an uneasy edge — the kind that leave a little afterimage.</p><div className="about-tools"><span>TOOLS &amp; FORMATS SEEN IN THE ARCHIVE</span><div>UNITY <b>/</b> BLENDER <b>/</b> PHOTOSHOP <b>/</b> AFTER EFFECTS <b>/</b> PROCREATE</div></div></div>
+      <div className="about-body"><p>I’m a game artist, illustrator and 2D &amp; 3D animator interested in characters, worlds and visual storytelling. My work moves between solo games, digital painting, 3D scenes and collaborative films.</p><p>I like playful ideas with an uneasy edge — the kind that leave a little afterimage.</p><div className="about-tools"><span>TOOLS &amp; FORMATS SEEN IN THE ARCHIVE</span><div>UNITY <b>/</b> MAYA <b>/</b> BLENDER <b>/</b> UNREAL ENGINE <b>/</b> PHOTOSHOP <b>/</b> AFTER EFFECTS <b>/</b> PROCREATE</div></div></div>
     </div>
   </div></section>
 }
@@ -130,7 +132,7 @@ function Footer() {
   return <footer className="site-footer" id="elsewhere"><div className="page-width">
     <div className="section-topline"><span>03 / ELSEWHERE</span><span>END OF TRANSMISSION</span></div>
     <div className="footer-main"><div><p className="eyebrow">FIND MORE WORK</p><h2>KEEP<br /><span>EXPLORING.</span></h2></div><div className="footer-links"><a href={site.itch} target="_blank" rel="noopener noreferrer">ITCH.IO <Arrow /></a><a href={site.legacy} target="_blank" rel="noopener noreferrer">OLDER PORTFOLIO <Arrow /></a></div></div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} JERMAINE TANG</span><span>GAME ART / ANIMATION / ODDITIES</span><a href="#top">BACK TO TOP ↑</a></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} JERMAINE TANG</span><span>GAME ART / ILLUSTRATION / ANIMATION</span><a href="#top">BACK TO TOP ↑</a></div>
   </div></footer>
 }
 
