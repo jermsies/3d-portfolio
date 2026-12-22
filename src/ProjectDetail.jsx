@@ -1,0 +1,90 @@
+import { useEffect, useRef, useState } from 'react'
+import { assetUrl } from './content'
+import { projectMedia } from './projectMedia'
+
+function Arrow() {
+  return <svg className="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 17 17 3M6 3h11v11" /></svg>
+}
+
+function Gallery({ frames, title }) {
+  const [active, setActive] = useState(0)
+  const [zoomed, setZoomed] = useState(false)
+  const current = frames[active]
+  const move = (delta) => { setActive((value) => (value + delta + frames.length) % frames.length); setZoomed(false) }
+
+  return <div className="detail-gallery" onKeyDown={(event) => {
+    if (event.key === 'ArrowRight') move(1)
+    if (event.key === 'ArrowLeft') move(-1)
+  }}>
+    <div className={zoomed ? 'gallery-stage is-zoomed' : 'gallery-stage'}>
+      <img key={current.src} src={assetUrl(current.src)} alt={current.alt} />
+    </div>
+    <div className="gallery-toolbar">
+      <div><span className="micro-label">{current.caption}</span><p>{title} / {String(active + 1).padStart(2, '0')} OF {String(frames.length).padStart(2, '0')}</p></div>
+      <div className="gallery-buttons">
+        <button type="button" onClick={() => setZoomed(!zoomed)} aria-pressed={zoomed}>{zoomed ? 'FIT −' : 'ZOOM +'}</button>
+        {frames.length > 1 && <><button type="button" onClick={() => move(-1)} aria-label="Previous image">←</button><button type="button" onClick={() => move(1)} aria-label="Next image">→</button></>}
+      </div>
+    </div>
+    {frames.length > 1 && <div className="gallery-progress" role="group" aria-label="Choose image">
+      {frames.map((frame, index) => <button key={frame.src} type="button" className={active === index ? 'is-active' : ''} onClick={() => { setActive(index); setZoomed(false) }} aria-label={`Show image ${index + 1} of ${frames.length}`} aria-current={active === index ? 'true' : undefined} />)}
+    </div>}
+  </div>
+}
+
+function EmbeddedMedia({ project, media }) {
+  const [started, setStarted] = useState(false)
+  const youtubeId = media.youtubeId || (project.url.includes('youtube.com/watch') ? new URL(project.url).searchParams.get('v') : null)
+
+  if (youtubeId) return <div className="detail-player">
+    <iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`} title={`Watch ${project.title}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+  </div>
+
+  if (media.playUrl) return <div className="detail-player game-player">
+    {started ? <iframe src={media.playUrl} title={`Play ${project.title}`} allow="autoplay; fullscreen; gamepad" allowFullScreen /> :
+      <button className="play-game-poster" type="button" onClick={() => setStarted(true)}>
+        <img src={assetUrl(project.image)} alt="" />
+        <span><span className="play-symbol">▶</span> PLAY IN THIS SITE <small>KEYBOARD RECOMMENDED</small></span>
+      </button>}
+  </div>
+
+  return null
+}
+
+export default function ProjectDetail({ project, index, total, previousId, nextId, onDismiss }) {
+  const dialog = useRef(null)
+  const media = projectMedia[project.id] || {}
+  const hasPlayer = Boolean(media.playUrl || media.youtubeId || project.url.includes('youtube.com/watch'))
+  const frames = media.gallery || (hasPlayer ? [] : [{ src: project.image, alt: project.imageAlt, caption: 'PROJECT IMAGE' }])
+  const videoSource = media.youtubeId && !project.url.includes('youtube.com/watch')
+  const sourceUrl = videoSource ? `https://www.youtube.com/watch?v=${media.youtubeId}` : project.url
+  const source = new URL(sourceUrl).hostname.replace('www.', '').toUpperCase()
+
+  useEffect(() => {
+    const node = dialog.current
+    if (!node.open) node.showModal()
+    document.body.classList.add('dialog-open')
+    return () => { if (node.open) node.close(); document.body.classList.remove('dialog-open') }
+  }, [])
+
+  return <dialog ref={dialog} className="project-dialog" aria-labelledby="project-dialog-title" onCancel={(event) => { event.preventDefault(); onDismiss() }} onClick={(event) => { if (event.target === event.currentTarget) onDismiss() }}>
+    <div className="detail-topbar"><span><i className="record-dot" /> PROJECT FILE / {String(index + 1).padStart(3, '0')} OF {String(total).padStart(3, '0')}</span><button type="button" onClick={onDismiss} aria-label="Close project details" autoFocus>CLOSE ×</button></div>
+    <div className="detail-layout">
+      <div className="detail-visual">
+        {hasPlayer && <EmbeddedMedia project={project} media={media} />}
+        {frames.length > 0 && <Gallery frames={frames} title={project.title} />}
+      </div>
+      <div className="detail-copy">
+        <p className="eyebrow">{project.category}</p>
+        <h2 id="project-dialog-title">{project.title}</h2>
+        <div className="detail-rule" />
+        <span className="detail-section-label">ABOUT THIS WORK</span>
+        <p className="detail-description">{project.description}</p>
+        <span className="detail-section-label">MADE WITH / ROLE</span>
+        <div className="detail-tags">{project.detail.split(' / ').map(part => <span key={part}>{part}</span>)}</div>
+        <div className="detail-source"><span className="detail-section-label">PUBLISHED AT {source}</span><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{videoSource ? 'WATCH ON YOUTUBE' : project.destination} <Arrow /></a>{videoSource && <a className="source-secondary" href={project.url} target="_blank" rel="noopener noreferrer">VIEW ORIGINAL PORTFOLIO <Arrow /></a>}</div>
+      </div>
+    </div>
+    <div className="detail-bottom"><a href={`#project/${previousId}`}>← PREVIOUS FILE</a><span>JERMAINE TANG / WORK ARCHIVE</span><a href={`#project/${nextId}`}>NEXT FILE →</a></div>
+  </dialog>
+}

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { animations, assetUrl, games, illustrations, site, threeD } from './content'
+import ProjectDetail from './ProjectDetail'
 import './App.css'
 
 const allWork = [...games, ...threeD, ...animations, ...illustrations]
@@ -47,7 +48,7 @@ function FeaturedWork() {
 
   return <div className="featured-shell" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
     <div className="featured-head"><span><span className="record-dot" /> CURRENTLY VIEWING</span><span>ARCHIVE FILE / 0{active + 1}</span></div>
-    <a className="featured-image-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title}`}>
+    <a className="featured-image-link" href={`#project/${project.id}`} aria-label={`View ${project.title} details`}>
       <img key={project.id} src={assetUrl(project.image)} alt={project.imageAlt} fetchPriority={active === 0 ? 'high' : undefined} />
       <span className="image-noise" aria-hidden="true" />
       <span className="featured-open">OPEN FILE <Arrow /></span>
@@ -85,12 +86,12 @@ function SignalStrip() {
 }
 
 function ProjectCard({ project, index }) {
-  return <a className="project-card" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`${project.title}, ${project.destination.toLowerCase()}`}>
+  return <a className="project-card" href={`#project/${project.id}`} aria-label={`View ${project.title} details`}>
     <div className="card-image">
       <img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" />
       <span className="image-noise" aria-hidden="true" />
       <span className="card-index">FILE_{String(index + 1).padStart(3, '0')}</span>
-      <span className="card-action">{project.destination} <Arrow /></span>
+      <span className="card-action">OPEN FILE <Arrow /></span>
     </div>
     <div className="card-meta"><span>{project.category}</span><span>{String(index + 1).padStart(2, '0')}</span></div>
     <h3>{project.title}</h3>
@@ -137,5 +138,15 @@ function Footer() {
 }
 
 export default function App() {
-  return <><Header /><main><Hero /><SignalStrip /><Work /><About /></main><Footer /></>
+  const [openId, setOpenId] = useState(() => window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null)
+  useEffect(() => {
+    const sync = () => setOpenId(window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null)
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  const dismiss = useCallback(() => { if (window.location.hash.startsWith('#project/')) window.location.hash = 'work' }, [])
+  const index = allWork.findIndex(project => project.id === openId)
+  const project = index >= 0 ? allWork[index] : null
+
+  return <><Header /><main><Hero /><SignalStrip /><Work /><About /></main><Footer />{project && <ProjectDetail key={project.id} project={project} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} />}</>
 }

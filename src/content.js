@@ -27,7 +27,7 @@ export const games = [
     image: 'office-cover.gif',
     imageAlt: 'Retro computer monitor showing the title Office Vices',
     url: 'https://jermsies.itch.io/officevices',
-    destination: 'PLAY ON ITCH.IO',
+    destination: 'DOWNLOAD ON ITCH.IO',
   },
   {
     id: 'moosh',
@@ -71,7 +71,7 @@ export const threeD = [
     category: '3D model',
     detail: 'Maya / Substance Painter / Unreal Engine',
     description: 'A weathered duck-shaped tow vehicle, modeled, textured and rendered in 3D.',
-    image: 'murder-duck.png',
+    image: 'murder-duck.jpg',
     imageAlt: 'Textured yellow duck-shaped tow vehicle on a dark background',
     url: 'https://jermainefolio.wordpress.com/2025/11/17/duck/',
     destination: 'VIEW PROJECT',
@@ -168,7 +168,7 @@ export const illustrations = [
     image: 'stranger-danger.jpg',
     imageAlt: 'Dithered black, white and neon artwork for the Stranger Danger comic',
     url: 'https://jermainefolio.wordpress.com/2025/11/17/stranger-danger/',
-    destination: 'READ COMIC',
+    destination: 'VIEW ORIGINAL PAGE',
   },
   {
     id: 'cat',
