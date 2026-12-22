@@ -146,6 +146,7 @@ export default function CRTScreen({ targetRef, contentKey, local = false, mediaS
     let animationFrame = 0
     let lastDraw = 0
     let hasTexture = false
+    let geometryVersion = 0
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -182,12 +183,13 @@ export default function CRTScreen({ targetRef, contentKey, local = false, mediaS
       if (disposed || capturing || !dirty) return
       dirty = false
       capturing = true
+      const capturedGeometry = geometryVersion
       try {
         const rect = local ? target.getBoundingClientRect() : null
         const bounds = rect || { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth, height: window.innerHeight }
         const captured = await html2canvas(target, {
           backgroundColor: '#050505',
-          scale: Math.min(1, 1280 / bounds.width),
+          scale: 1,
           width: bounds.width,
           height: bounds.height,
           x: window.scrollX,
@@ -196,7 +198,7 @@ export default function CRTScreen({ targetRef, contentKey, local = false, mediaS
           logging: false,
           ignoreElements: element => element.matches?.('.crt-screen-layer, .home-feature-image img, .file-thumb img, .detail-visual img, .detail-visual iframe'),
         })
-        if (disposed) return
+        if (disposed || capturedGeometry !== geometryVersion) return
         const source = document.createElement('canvas')
         source.width = captured.width
         source.height = captured.height
@@ -223,13 +225,20 @@ export default function CRTScreen({ targetRef, contentKey, local = false, mediaS
       if (!timer && !capturing) timer = window.setTimeout(capture, 80)
     }
 
+    const geometryChanged = () => {
+      geometryVersion += 1
+      canvas.style.opacity = '0'
+      resize()
+      queueCapture()
+    }
+
     const observer = new MutationObserver(records => {
       if (records.some(record => record.target !== canvas && !canvas.contains(record.target))) queueCapture()
     })
     observer.observe(target, { childList: true, characterData: true, attributes: true, subtree: true })
-    const resizeObserver = new ResizeObserver(() => { resize(); queueCapture() })
+    const resizeObserver = new ResizeObserver(geometryChanged)
     resizeObserver.observe(target)
-    window.addEventListener('resize', queueCapture)
+    window.addEventListener('resize', geometryChanged)
     window.addEventListener('scroll', queueCapture, { passive: true })
     target.addEventListener('scroll', queueCapture, true)
     target.addEventListener('pointerover', queueCapture)
@@ -247,7 +256,7 @@ export default function CRTScreen({ targetRef, contentKey, local = false, mediaS
       cancelAnimationFrame(animationFrame)
       observer.disconnect()
       resizeObserver.disconnect()
-      window.removeEventListener('resize', queueCapture)
+      window.removeEventListener('resize', geometryChanged)
       window.removeEventListener('scroll', queueCapture)
       target.removeEventListener('scroll', queueCapture, true)
       target.removeEventListener('pointerover', queueCapture)
