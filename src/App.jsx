@@ -41,7 +41,7 @@ function Screw() {
   return <span className="machine-screw" aria-hidden="true" />
 }
 
-function ModeRail({ mode, crtEnabled, crtAvailable, onToggleCrt }) {
+function ModeRail({ mode, crtEnabled, onToggleCrt }) {
   return <aside className="machine-mode-rail" aria-label="Machine modes">
     <div className="rail-heading"><span>MODE SELECT</span><span>01—04</span></div>
     <div className="mode-keys">
@@ -49,8 +49,8 @@ function ModeRail({ mode, crtEnabled, crtAvailable, onToggleCrt }) {
         <span className="mode-key-number">{item.number}</span><span className="mode-key-glyph" aria-hidden="true">{item.glyph}</span><span className="mode-key-name">{item.label}</span><span className="mode-key-led" aria-hidden="true" />
       </a>)}
     </div>
-    <button type="button" className="crt-toggle" aria-label="Toggle CRT display effect" aria-pressed={crtEnabled && crtAvailable} disabled={!crtAvailable} onClick={onToggleCrt}>
-      <span><small>DISPLAY PROCESSOR</small><strong>CRT FILTER</strong></span><i aria-hidden="true" /><b>{crtAvailable ? (crtEnabled ? 'ON' : 'OFF') : 'WIDE SCREEN'}</b>
+    <button type="button" className="crt-toggle" aria-label="Toggle CRT display effect" aria-pressed={crtEnabled} onClick={onToggleCrt}>
+      <span><small>DISPLAY PROCESSOR</small><strong>CRT FILTER</strong></span><i aria-hidden="true" /><b>{crtEnabled ? 'ON' : 'OFF'}</b>
     </button>
     <div className="rail-power" aria-hidden="true"><div className="power-ring"><span /></div><div><strong>MAIN POWER</strong><small>ONLINE / 01</small></div></div>
     <div className="rail-vent" aria-hidden="true" />
@@ -148,7 +148,6 @@ export default function App() {
   const [directory, setDirectory] = useState(() => readRoute().directory || 'all')
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const [crtEnabled, setCrtEnabled] = useState(() => window.localStorage.getItem('portfolio-crt-fx') !== 'off')
-  const [crtAvailable, setCrtAvailable] = useState(() => window.matchMedia('(min-width: 721px)').matches)
   const lastArchiveHash = useRef(window.location.hash.startsWith('#work') ? window.location.hash : '#work')
   const pageRef = useRef(null)
   const screenRef = useRef(null)
@@ -164,12 +163,6 @@ export default function App() {
   }, [])
   useEffect(() => { if (screenRef.current) screenRef.current.scrollTop = 0 }, [route.mode, directory])
   useEffect(() => { window.localStorage.setItem('portfolio-crt-fx', crtEnabled ? 'on' : 'off') }, [crtEnabled])
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 721px)')
-    const update = () => setCrtAvailable(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
 
   const openDirectory = (id) => { window.location.hash = id === 'all' ? 'work' : `work/${id}` }
   const cycleMode = (delta) => {
@@ -187,7 +180,7 @@ export default function App() {
     <div className="machine-shell">
       <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
       <div className="machine-main">
-        <ModeRail mode={route.mode} crtEnabled={crtEnabled} crtAvailable={crtAvailable} onToggleCrt={() => setCrtEnabled(value => !value)} />
+        <ModeRail mode={route.mode} crtEnabled={crtEnabled} onToggleCrt={() => setCrtEnabled(value => !value)} />
         <main className="machine-display" aria-label="Portfolio display">
           <div className="display-bezel"><Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
           <div className="display-content-wrap">
@@ -205,7 +198,7 @@ export default function App() {
       </div>
       <footer className="machine-bottom"><div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
     </div>
-    {crtEnabled && crtAvailable && !project && <CRTScreen targetRef={pageRef} />}
-    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} crtEnabled={crtEnabled && crtAvailable} />}
+    {crtEnabled && !project && <CRTScreen targetRef={pageRef} />}
+    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} crtEnabled={crtEnabled} />}
   </div>
 }
