@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { animations, assetUrl, games, illustrations, site, threeD } from './content'
 import ProjectDetail from './ProjectDetail'
+import ScrollRail from './ScrollRail'
 import './App.css'
 import './Machine.css'
 
@@ -39,55 +40,7 @@ function Screw() {
   return <span className="machine-screw" aria-hidden="true" />
 }
 
-function DisplayScrollRail({ screenRef, metrics }) {
-  const trackRef = useRef(null)
-  const dragging = useRef(false)
-  const [trackHeight, setTrackHeight] = useState(0)
-  const available = Math.max(0, metrics.scrollHeight - metrics.clientHeight)
-  const enabled = available > 5
-  const progress = enabled ? metrics.scrollTop / available : 0
-  const thumbHeight = enabled ? Math.max(28, trackHeight * metrics.clientHeight / metrics.scrollHeight) : trackHeight
-
-  useEffect(() => {
-    const track = trackRef.current
-    if (!track) return
-    const observer = new ResizeObserver(() => setTrackHeight(track.clientHeight))
-    observer.observe(track)
-    return () => observer.disconnect()
-  }, [])
-
-  const scrollByPage = (direction) => screenRef.current?.scrollBy({ top: direction * screenRef.current.clientHeight * .76, behavior: 'smooth' })
-  const seek = (clientY) => {
-    const track = trackRef.current
-    const screen = screenRef.current
-    if (!track || !screen || !enabled) return
-    const bounds = track.getBoundingClientRect()
-    const ratio = Math.max(0, Math.min(1, (clientY - bounds.top) / bounds.height))
-    screen.scrollTop = ratio * (screen.scrollHeight - screen.clientHeight)
-  }
-
-  return <div className={enabled ? 'display-scroll-rail' : 'display-scroll-rail is-idle'} aria-label="Display scroll controls">
-    <button type="button" aria-label="Scroll display up" disabled={!enabled} onClick={() => scrollByPage(-1)}>▲</button>
-    <div ref={trackRef} className="display-scroll-track" role="scrollbar" aria-label="Scroll display" aria-controls="primary-display-content" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} tabIndex={enabled ? 0 : -1}
-      onPointerDown={(event) => { if (!enabled) return; dragging.current = true; event.currentTarget.setPointerCapture(event.pointerId); seek(event.clientY) }}
-      onPointerMove={(event) => { if (dragging.current) seek(event.clientY) }}
-      onPointerUp={() => { dragging.current = false }}
-      onKeyDown={(event) => {
-        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) event.preventDefault()
-        if (event.key === 'ArrowUp') scrollByPage(-.25)
-        if (event.key === 'ArrowDown') scrollByPage(.25)
-        if (event.key === 'PageUp') scrollByPage(-1)
-        if (event.key === 'PageDown') scrollByPage(1)
-        if (event.key === 'Home') screenRef.current.scrollTop = 0
-        if (event.key === 'End') screenRef.current.scrollTop = available
-      }}>
-      <span className="display-scroll-thumb" style={{ height: thumbHeight, transform: `translateY(${progress * (trackHeight - thumbHeight)}px)` }} />
-    </div>
-    <button type="button" aria-label="Scroll display down" disabled={!enabled} onClick={() => scrollByPage(1)}>▼</button>
-  </div>
-}
-
-function ModeRail({ mode }) {
+function ModeRail({ mode, fxEnabled, onToggleFx }) {
   return <aside className="machine-mode-rail" aria-label="Machine modes">
     <div className="rail-heading"><span>MODE SELECT</span><span>01—04</span></div>
     <div className="mode-keys">
@@ -95,6 +48,9 @@ function ModeRail({ mode }) {
         <span className="mode-key-number">{item.number}</span><span className="mode-key-glyph" aria-hidden="true">{item.glyph}</span><span className="mode-key-name">{item.label}</span><span className="mode-key-led" aria-hidden="true" />
       </a>)}
     </div>
+    <button type="button" className="fx-toggle" aria-label="Toggle PSX interface effects" aria-pressed={fxEnabled} onClick={onToggleFx}>
+      <span className="fx-toggle-label">PSX FILTER</span><span className="fx-toggle-slot"><i /></span><strong>{fxEnabled ? 'ON' : 'OFF'}</strong>
+    </button>
     <div className="rail-power" aria-hidden="true"><div className="power-ring"><span /></div><div><strong>MAIN POWER</strong><small>ONLINE / 01</small></div></div>
     <div className="rail-vent" aria-hidden="true" />
   </aside>
@@ -142,7 +98,7 @@ function HomeScreen({ featuredIndex, onFeatureChange }) {
       </div>
       <div className="home-feature">
         <div className="home-feature-head"><span><i /> FEATURED FILE / {String(featuredIndex + 1).padStart(2, '0')}</span><span>PREVIEW MONITOR</span></div>
-        <a className="home-feature-image" href={`#project/${project.id}`} aria-label={`Open ${project.title}`}><img src={assetUrl(project.image)} alt={project.imageAlt} /><span className="monitor-scan" /><span className="feature-open">OPEN FILE <Arrow /></span></a>
+        <a className="home-feature-image" href={`#project/${project.id}`} aria-label={`Open ${project.title}`}><img src={assetUrl(project.image)} alt={project.imageAlt} /><span className="feature-open">OPEN FILE <Arrow /></span></a>
         <div className="home-feature-foot"><div><small>{project.category}</small><strong>{project.title}</strong></div><div className="feature-transport"><button type="button" onClick={() => onFeatureChange((featuredIndex - 1 + featuredWork.length) % featuredWork.length)} aria-label="Previous featured work">‹</button><span>{featuredIndex + 1} / {featuredWork.length}</span><button type="button" onClick={() => onFeatureChange((featuredIndex + 1) % featuredWork.length)} aria-label="Next featured work">›</button></div></div>
       </div>
     </div>
@@ -151,7 +107,7 @@ function HomeScreen({ featuredIndex, onFeatureChange }) {
 
 function FileCard({ project, index }) {
   return <a className="file-card" href={`#project/${project.id}`} aria-label={`Open ${project.title}`}>
-    <div className="file-thumb"><img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" /><span className="monitor-scan" /><span className="file-id">FILE_{String(index + 1).padStart(3, '0')}</span></div>
+    <div className="file-thumb"><img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" /><span className="file-id">FILE_{String(index + 1).padStart(3, '0')}</span></div>
     <div className="file-info"><span>{project.category}</span><strong>{project.title}</strong><small>OPEN RECORD <Arrow /></small></div>
   </a>
 }
@@ -190,7 +146,7 @@ export default function App() {
   const [route, setRoute] = useState(readRoute)
   const [directory, setDirectory] = useState(() => readRoute().directory || 'all')
   const [featuredIndex, setFeaturedIndex] = useState(0)
-  const [scrollMetrics, setScrollMetrics] = useState({ scrollTop: 0, clientHeight: 1, scrollHeight: 1 })
+  const [fxEnabled, setFxEnabled] = useState(() => window.localStorage.getItem('portfolio-psx-fx') !== 'off')
   const lastArchiveHash = useRef(window.location.hash.startsWith('#work') ? window.location.hash : '#work')
   const screenRef = useRef(null)
 
@@ -204,17 +160,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   useEffect(() => { if (screenRef.current) screenRef.current.scrollTop = 0 }, [route.mode, directory])
-  useEffect(() => {
-    const screen = screenRef.current
-    if (!screen) return
-    const update = () => setScrollMetrics({ scrollTop: screen.scrollTop, clientHeight: screen.clientHeight, scrollHeight: screen.scrollHeight })
-    const observer = new ResizeObserver(update)
-    observer.observe(screen)
-    if (screen.firstElementChild) observer.observe(screen.firstElementChild)
-    screen.addEventListener('scroll', update, { passive: true })
-    update()
-    return () => { observer.disconnect(); screen.removeEventListener('scroll', update) }
-  }, [route.mode, directory])
+  useEffect(() => { window.localStorage.setItem('portfolio-psx-fx', fxEnabled ? 'on' : 'off') }, [fxEnabled])
 
   const openDirectory = (id) => { window.location.hash = id === 'all' ? 'work' : `work/${id}` }
   const cycleMode = (delta) => {
@@ -228,11 +174,11 @@ export default function App() {
   const projectDirectory = project ? directories.slice(1).find(item => item.items.includes(project))?.path || 'WORK' : 'WORK'
   const currentDirectory = directories.find(item => item.id === directory) || directories[0]
 
-  return <div className="machine-page">
+  return <div className={`machine-page ${fxEnabled ? 'fx-on' : 'fx-off'}`}>
     <div className="machine-shell">
       <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
       <div className="machine-main">
-        <ModeRail mode={route.mode} />
+        <ModeRail mode={route.mode} fxEnabled={fxEnabled} onToggleFx={() => setFxEnabled(value => !value)} />
         <main className="machine-display" aria-label="Portfolio display">
           <div className="display-bezel"><Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
           <div className="display-screen" id="primary-display-content" ref={screenRef} key="primary-display" tabIndex={0} aria-label="Primary display content">
@@ -241,7 +187,7 @@ export default function App() {
             {route.mode === 'about' && <AboutScreen />}
             {route.mode === 'elsewhere' && <ElsewhereScreen />}
           </div>
-          <DisplayScrollRail screenRef={screenRef} metrics={scrollMetrics} />
+          <ScrollRail scrollRef={screenRef} contentKey={`${route.mode}-${directory}`} controlsId="primary-display-content" label="Display" />
           <div className="display-lip"><span><i /> DISPLAY ACTIVE</span><span>{route.mode === 'work' ? 'SCROLL TO EXPLORE ↓' : 'NO SIGNAL LOSS'}</span></div>
         </main>
         <DirectoryRail mode={route.mode} directory={directory} onSelect={openDirectory} />
