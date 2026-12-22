@@ -205,7 +205,7 @@ export default function App() {
       </div>
       <footer className="machine-bottom"><div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
     </div>
-    {crtEnabled && crtAvailable && !project && <CRTScreen targetRef={pageRef} contentKey={`${route.mode}-${directory}-${featuredIndex}`} />}
+    {crtEnabled && crtAvailable && !project && <CRTScreen targetRef={pageRef} />}
     {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} crtEnabled={crtEnabled && crtAvailable} />}
   </div>
 }

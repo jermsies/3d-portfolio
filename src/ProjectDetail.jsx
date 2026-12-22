@@ -116,7 +116,6 @@ function EmbeddedMedia({ project, media }) {
 
 export default function ProjectDetail({ project, directory, index, total, previousId, nextId, onDismiss, crtEnabled }) {
   const dialog = useRef(null)
-  const panel = useRef(null)
   const detailScrollRef = useRef(null)
   const media = projectMedia[project.id] || {}
   const hasPlayer = Boolean(media.playUrl || media.youtubeId || project.url.includes('youtube.com/watch'))
@@ -133,7 +132,7 @@ export default function ProjectDetail({ project, directory, index, total, previo
   }, [])
 
   return <dialog ref={dialog} className="project-dialog" aria-labelledby="project-dialog-title" onCancel={(event) => { event.preventDefault(); onDismiss() }} onClick={(event) => { if (event.target === event.currentTarget) onDismiss() }}>
-    <div className="detail-panel" ref={panel}>
+    <div className="detail-panel">
     <div className="detail-topbar"><span className="detail-file-path"><i className="record-dot" /> {`A:\\WORK\\${directory}\\FILE_${String(index + 1).padStart(3, '0')}`}</span><span className="detail-top-actions"><span>{String(index + 1).padStart(3, '0')} / {String(total).padStart(3, '0')}</span><button type="button" onClick={onDismiss} aria-label="Close project details" autoFocus>BACK TO ARCHIVE ×</button></span></div>
     <div className="detail-body-frame">
     <div className="detail-scroll-content" id="project-detail-scroll" ref={detailScrollRef} tabIndex={0} aria-label="Project details">
@@ -157,7 +156,7 @@ export default function ProjectDetail({ project, directory, index, total, previo
     </div>
     <ScrollRail scrollRef={detailScrollRef} contentKey={project.id} controlsId="project-detail-scroll" label="Project details" className="detail-scroll-rail" />
     </div>
-    {crtEnabled && <CRTScreen targetRef={panel} contentKey={project.id} local mediaSelector=".detail-visual img, .detail-visual iframe" />}
     </div>
+    {crtEnabled && <CRTScreen targetRef={dialog} local mediaSelector=".detail-player, .gallery-stage" />}
   </dialog>
 }
