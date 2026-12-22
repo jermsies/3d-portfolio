@@ -5,6 +5,13 @@ import './App.css'
 
 const allWork = [...games, ...threeD, ...animations, ...illustrations]
 const featuredWork = [games[0], threeD[1], illustrations[0], threeD[2]]
+const chapters = [
+  { key: 'games', number: '01', label: 'INTERACTIVE WORK', title: 'PLAYABLE', note: 'Small worlds, uneasy rules and games made to be explored.', projects: games },
+  { key: 'threeD', number: '02', label: 'THREE-DIMENSIONAL WORK', title: 'BUILT WORLDS', note: 'Characters, spaces and movement built frame by frame.', projects: threeD },
+  { key: 'animation', number: '03', label: 'MOVING IMAGE', title: 'IN MOTION', note: 'Short films, pixel stories and experiments in motion.', projects: animations },
+  { key: 'illustration', number: '04', label: 'ILLUSTRATED WORK', title: 'STILL FRAMES', note: 'Painted scenes, character concepts and a story to read.', projects: illustrations },
+]
+const leadProjects = new Set(['escape', 'sephora', 'college', 'stranger'])
 
 function Arrow({ direction = 'up' }) {
   return <svg className="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -86,7 +93,7 @@ function SignalStrip() {
 }
 
 function ProjectCard({ project, index }) {
-  return <a className="project-card" href={`#project/${project.id}`} aria-label={`View ${project.title} details`}>
+  return <a className={leadProjects.has(project.id) ? 'project-card is-lead' : 'project-card'} href={`#project/${project.id}`} aria-label={`View ${project.title} details`}>
     <div className="card-image">
       <img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" />
       <span className="image-noise" aria-hidden="true" />
@@ -94,16 +101,24 @@ function ProjectCard({ project, index }) {
       <span className="card-action">OPEN FILE <Arrow /></span>
     </div>
     <div className="card-meta"><span>{project.category}</span><span>{String(index + 1).padStart(2, '0')}</span></div>
-    <h3>{project.title}</h3>
+    <h4>{project.title}</h4>
     <p className="card-description">{project.description}</p>
     <div className="card-detail">{project.detail}<Arrow /></div>
   </a>
 }
 
+function WorkChapter({ chapter }) {
+  return <section className={`archive-chapter chapter-${chapter.key}`} aria-labelledby={`chapter-${chapter.key}`}>
+    <div className="chapter-line"><span>CHAPTER {chapter.number} / {chapter.label}</span><span>{String(chapter.projects.length).padStart(2, '0')} FILES IN THIS SERIES</span></div>
+    <div className="chapter-heading"><h3 id={`chapter-${chapter.key}`}>{chapter.title}<span>.</span></h3><p>{chapter.note}</p></div>
+    <div className="project-grid">{chapter.projects.map(project => <ProjectCard key={project.id} project={project} index={allWork.indexOf(project)} />)}</div>
+  </section>
+}
+
 function Work() {
   const [filter, setFilter] = useState('all')
-  const collections = { all: allWork, games, threeD, animation: animations, illustration: illustrations }
-  const visible = collections[filter]
+  const visibleChapters = filter === 'all' ? chapters : chapters.filter(chapter => chapter.key === filter)
+  const visibleCount = visibleChapters.reduce((count, chapter) => count + chapter.projects.length, 0)
 
   return <section className="work-section" id="work">
     <div className="page-width">
@@ -114,8 +129,8 @@ function Work() {
           <button type="button" className={filter === key ? 'filter active' : 'filter'} key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>{label} <span>{String(count).padStart(2, '0')}</span></button>
         )}
       </div>
-      <div className="project-grid" key={filter}>{visible.map(project => <ProjectCard key={project.id} project={project} index={allWork.indexOf(project)} />)}</div>
-      <div className="archive-end"><span>END OF ARCHIVE</span><span>✳</span><span>{String(visible.length).padStart(2, '0')} FILES DISPLAYED</span></div>
+      <div className="chapter-stack" key={filter}>{visibleChapters.map(chapter => <WorkChapter key={chapter.key} chapter={chapter} />)}</div>
+      <div className="archive-end"><span>END OF ARCHIVE</span><span>✳</span><span>{String(visibleCount).padStart(2, '0')} FILES DISPLAYED</span></div>
     </div>
   </section>
 }

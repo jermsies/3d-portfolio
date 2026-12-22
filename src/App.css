@@ -69,14 +69,31 @@
 .work-heading h2 em { font-style: normal; color: #979d98; }
 .work-heading h2 span { color: var(--red); }
 .work-heading > p { max-width: 295px; margin-bottom: 7px; color: var(--muted); font-size: 12px; line-height: 1.7; }
-.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 62px; margin-bottom: 23px; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 62px; }
 .filter { display: flex; align-items: center; gap: 18px; min-width: 120px; padding: 12px 14px; border: 1px solid var(--line); background: transparent; color: #abb0aa; font-size: 10px; font-weight: 600; letter-spacing: .07em; transition: border-color .18s, color .18s, background .18s; }
 .filter:hover { border-color: var(--red); color: var(--paper); }
 .filter.active { border-color: var(--paper); background: var(--paper); color: var(--black); }
 .filter span { opacity: .6; font-size: 9px; }
-.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 56px 24px; animation: grid-enter .28s ease both; }
+.archive-chapter { margin-top: 82px; }
+.archive-chapter + .archive-chapter { margin-top: 128px; }
+.chapter-line { display: flex; justify-content: space-between; gap: 20px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: .12em; }
+.chapter-line span:first-child { color: var(--red); }
+.chapter-heading { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin: 24px 0 37px; }
+.chapter-heading h3 { max-width: 900px; font-family: var(--pixel); font-size: clamp(46px, 5.1vw, 76px); font-weight: 700; line-height: .92; letter-spacing: -.035em; }
+.chapter-heading h3 span { color: var(--red); }
+.chapter-heading p { max-width: 245px; padding-bottom: 5px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.project-grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 48px 24px; animation: grid-enter .28s ease both; }
 @keyframes grid-enter { from { opacity: .45; transform: translateY(7px); } to { opacity: 1; transform: none; } }
-.project-card { display: block; min-width: 0; }
+.project-card { display: block; grid-column: span 4; min-width: 0; }
+.project-card.is-lead .card-image { border-color: #636c66; }
+.project-card.is-lead h4 { font-size: clamp(35px, 3.2vw, 49px); }
+.chapter-games .project-card.is-lead { grid-column: span 8; grid-row: span 2; }
+.chapter-games .project-card.is-lead .card-image { aspect-ratio: 1.48; }
+.chapter-games .project-card:not(.is-lead) .card-image { aspect-ratio: 1.78; }
+.chapter-threeD .project-card:nth-child(2) { margin-top: 58px; }
+.chapter-threeD .project-card:nth-child(3) { margin-top: 25px; }
+.chapter-animation .project-card.is-lead, .chapter-illustration .project-card.is-lead { grid-column: span 8; }
+.chapter-animation .project-card.is-lead .card-image, .chapter-illustration .project-card.is-lead .card-image { aspect-ratio: 1.84; }
 .card-image { position: relative; overflow: hidden; aspect-ratio: 1.42; border: 1px solid #3c423f; background: #161818; }
 .card-image img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; filter: saturate(.7) contrast(1.13) brightness(.85); transition: filter .28s, transform .35s; }
 .project-card:hover .card-image img { transform: scale(1.045); filter: saturate(1) contrast(1.14) brightness(1); }
@@ -86,8 +103,8 @@
 .card-action .arrow { width: 14px; height: 14px; }
 .card-meta { display: flex; justify-content: space-between; gap: 8px; margin: 18px 0 8px; color: var(--red); font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .card-meta span:last-child { color: var(--faint); }
-.project-card h3 { font-family: var(--pixel); font-size: clamp(26px, 2.2vw, 36px); font-weight: 700; line-height: 1.1; transition: color .2s; }
-.project-card:hover h3 { color: var(--red); }
+.project-card h4 { font-family: var(--pixel); font-size: clamp(26px, 2.2vw, 36px); font-weight: 700; line-height: 1.1; transition: color .2s; }
+.project-card:hover h4 { color: var(--red); }
 .card-description { min-height: 48px; max-width: 390px; margin-top: 11px; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .card-detail { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 43px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--faint); font-size: 10px; line-height: 1.4; text-transform: uppercase; }
 .card-detail .arrow { width: 16px; height: 16px; color: var(--paper); }
@@ -169,6 +186,11 @@ body.dialog-open { overflow: hidden; }
   .hero h1 { font-size: clamp(58px, 8.2vw, 92px); }
   .hero-status { margin-bottom: 73px; }
   .project-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .project-card { grid-column: span 1; }
+  .chapter-games .project-card.is-lead, .chapter-animation .project-card.is-lead, .chapter-illustration .project-card.is-lead { grid-column: span 2; grid-row: auto; }
+  .chapter-games .project-card.is-lead .card-image { aspect-ratio: 1.8; }
+  .chapter-threeD .project-card:nth-child(2), .chapter-threeD .project-card:nth-child(3) { margin-top: 0; }
+  .chapter-heading h3 { font-size: clamp(46px, 5.5vw, 66px); }
   .work-heading > p { display: none; }
   .about-layout { gap: 5vw; }
 }
@@ -189,6 +211,10 @@ body.dialog-open { overflow: hidden; }
   .work-section { padding: 75px 0 90px; }
   .work-heading { margin-top: 50px; }
   .work-heading h2 { font-size: clamp(58px, 10vw, 82px); }
+  .archive-chapter { margin-top: 67px; }
+  .archive-chapter + .archive-chapter { margin-top: 96px; }
+  .chapter-heading { align-items: start; flex-direction: column; gap: 14px; margin-bottom: 30px; }
+  .chapter-heading p { max-width: 360px; }
   .about-section { padding: 75px 0 90px; }
   .about-layout { grid-template-columns: 1fr; gap: 57px; padding-top: 54px; }
   .about-glyph { display: none; }
@@ -224,7 +250,14 @@ body.dialog-open { overflow: hidden; }
   .filter { flex: 1 1 calc(33.333% - 6px); justify-content: space-between; min-width: 0; gap: 3px; padding: 11px 8px; font-size: 8px; }
   .filter span { font-size: 8px; }
   .project-grid { grid-template-columns: 1fr; gap: 44px; }
-  .project-card h3 { font-size: 31px; }
+  .project-card, .chapter-games .project-card.is-lead, .chapter-animation .project-card.is-lead, .chapter-illustration .project-card.is-lead { grid-column: span 1; }
+  .project-card.is-lead h4 { font-size: 36px; }
+  .project-card h4 { font-size: 31px; }
+  .chapter-line { font-size: 9px; }
+  .chapter-line span:last-child { text-align: right; }
+  .chapter-heading h3 { font-size: clamp(38px, 10.5vw, 54px); }
+  .chapter-games .project-card.is-lead .card-image { aspect-ratio: 1.42; }
+  .chapter-games .project-card:not(.is-lead) .card-image { aspect-ratio: 1.42; }
   .card-description { min-height: 0; }
   .card-action { opacity: 1; transform: none; }
   .archive-end { margin-top: 70px; }

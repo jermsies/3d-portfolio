@@ -1,6 +1,6 @@
 # Jermaine Tang — Portfolio
 
-A responsive portfolio for Jermaine Tang's games, 3D work, animation and illustration. Its visual direction takes cues from restrained PSX horror interfaces: black panels, pixel type, screen texture and small red signal accents. Featured work cycles automatically and can be changed manually; the archive can be filtered by medium.
+A responsive portfolio for Jermaine Tang's games, 3D work, animation and illustration. Its visual direction takes cues from restrained PSX horror interfaces: black panels, pixel type, screen texture and small red signal accents. Featured work cycles automatically and can be changed manually. The archive is arranged as four chapters with varied card sizes and can be filtered by medium.
 
 Each work opens an in-site project file with a shareable `#project/id` URL. The files contain image galleries, a 19-image comic reader, embedded YouTube films, and official itch.io players for the two browser games. Office Vices has a gameplay gallery and an itch.io download link. Links to the original published work sit inside each project file.
 
