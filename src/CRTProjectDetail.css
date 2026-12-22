@@ -1,0 +1,13 @@
+.crt-detail-dialog { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #020303; color: #eadbb8; }
+.crt-detail-dialog::backdrop { background: #020303; }
+.crt-detail-canvas { display: block; width: 100%; height: 100%; }
+.crt-detail-hit { position: absolute; display: block; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; }
+.crt-detail-hit:hover, .crt-detail-hit:focus-visible { outline: 2px solid #f3d46e; outline-offset: -2px; }
+.crt-detail-media { position: absolute; overflow-x: hidden; overflow-y: auto; padding: 1.5%; border: 1px solid #554b38; background: #030403; scrollbar-width: thin; scrollbar-color: #9e7e42 #0e100d; }
+.crt-detail-media .detail-player { width: 100%; }
+.crt-detail-media .gallery-stage { max-height: 52vh; background: #030403; }
+.crt-detail-media .gallery-stage img { max-height: 52vh; }
+.crt-detail-media .gallery-stage.is-zoomed img { max-height: none; }
+.crt-detail-media .gallery-toolbar { min-height: 51px; padding: 9px 0; }
+.crt-detail-media .gallery-progress { padding-bottom: 5px; }
+.crt-detail-copy-a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

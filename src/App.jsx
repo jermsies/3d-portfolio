@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { animations, assetUrl, games, illustrations, site, threeD } from './content'
 import ProjectDetail from './ProjectDetail'
 import ScrollRail from './ScrollRail'
-import CRTScreen from './CRTScreen'
 import CRTCanvasHome from './CRTCanvasHome'
+import CRTMachine from './CRTMachine'
+import CRTProjectDetail from './CRTProjectDetail'
 import './App.css'
 import './Machine.css'
 
@@ -150,8 +151,9 @@ export default function App() {
   const [directory, setDirectory] = useState(() => readRoute().directory || 'all')
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const [crtEnabled, setCrtEnabled] = useState(() => window.localStorage.getItem('portfolio-crt-fx') !== 'off')
+  const [wideScreen, setWideScreen] = useState(() => window.matchMedia('(min-width: 960px)').matches)
+  const [shaderUnavailable, setShaderUnavailable] = useState(false)
   const lastArchiveHash = useRef(window.location.hash.startsWith('#work') ? window.location.hash : '#work')
-  const pageRef = useRef(null)
   const screenRef = useRef(null)
 
   useEffect(() => {
@@ -165,6 +167,12 @@ export default function App() {
   }, [])
   useEffect(() => { if (screenRef.current) screenRef.current.scrollTop = 0 }, [route.mode, directory])
   useEffect(() => { window.localStorage.setItem('portfolio-crt-fx', crtEnabled ? 'on' : 'off') }, [crtEnabled])
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 960px)')
+    const sync = () => setWideScreen(query.matches)
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
 
   const openDirectory = (id) => { window.location.hash = id === 'all' ? 'work' : `work/${id}` }
   const cycleMode = (delta) => {
@@ -173,12 +181,14 @@ export default function App() {
     window.location.hash = next === 'home' ? 'home' : next === 'work' ? 'work' : next
   }
   const dismiss = useCallback(() => { window.location.hash = lastArchiveHash.current.slice(1) }, [])
+  const fallBackFromShader = useCallback(() => setShaderUnavailable(true), [])
   const index = allWork.findIndex(project => project.id === route.projectId)
   const project = index >= 0 ? allWork[index] : null
   const projectDirectory = project ? directories.slice(1).find(item => item.items.includes(project))?.path || 'WORK' : 'WORK'
   const currentDirectory = directories.find(item => item.id === directory) || directories[0]
 
-  return <div className="machine-page" ref={pageRef}>
+  return <div className={`machine-page${shaderUnavailable ? ' is-crt-fallback' : ''}`}>
+    {wideScreen && !route.proof && !shaderUnavailable ? <CRTMachine route={route} directory={directory} directories={directories} allWork={allWork} featuredWork={featuredWork} crtEnabled={crtEnabled} onToggleCrt={() => setCrtEnabled(value => !value)} onSelectDirectory={openDirectory} onCycleMode={cycleMode} onUnavailable={fallBackFromShader} /> :
     <div className="machine-shell">
       <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
       <div className="machine-main">
@@ -199,8 +209,7 @@ export default function App() {
         <DirectoryRail mode={route.mode} directory={directory} onSelect={openDirectory} />
       </div>
       <footer className="machine-bottom"><div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
-    </div>
-    {crtEnabled && !project && !route.proof && <CRTScreen targetRef={pageRef} />}
-    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} crtEnabled={crtEnabled} />}
+    </div>}
+    {project && (wideScreen && !shaderUnavailable && !route.proof ? <CRTProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} crtEnabled={crtEnabled} onUnavailable={fallBackFromShader} /> : <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} />)}
   </div>
 }

@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { assetUrl } from './content'
 import { projectMedia } from './projectMedia'
 import ScrollRail from './ScrollRail'
-import CRTScreen from './CRTScreen'
 
 function Arrow() {
   return <svg className="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 17 17 3M6 3h11v11" /></svg>
 }
 
-function Gallery({ frames, title }) {
+export function Gallery({ frames, title }) {
   const [active, setActive] = useState(0)
   const [zoomed, setZoomed] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -68,10 +67,11 @@ function Gallery({ frames, title }) {
   </div>
 }
 
-function EmbeddedMedia({ project, media }) {
+export function EmbeddedMedia({ project, media }) {
   const [started, setStarted] = useState(false)
   const [gameScale, setGameScale] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(false)
   const gameRef = useRef(null)
   const viewportRef = useRef(null)
   const youtubeId = media.youtubeId || (project.url.includes('youtube.com/watch') ? new URL(project.url).searchParams.get('v') : null)
@@ -91,16 +91,31 @@ function EmbeddedMedia({ project, media }) {
     }
   }, [media.playUrl, started])
 
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement === gameRef.current) document.exitFullscreen().catch(() => {})
-    else gameRef.current?.requestFullscreen().catch(() => {})
+  useEffect(() => {
+    if (!isExpanded) return
+    const collapse = event => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      setIsExpanded(false)
+    }
+    document.addEventListener('keydown', collapse, true)
+    return () => document.removeEventListener('keydown', collapse, true)
+  }, [isExpanded])
+
+  const toggleFullscreen = async () => {
+    const game = gameRef.current
+    if (isExpanded) { setIsExpanded(false); return }
+    if (document.fullscreenElement === game) { await document.exitFullscreen().catch(() => {}); return }
+    try { await game?.requestFullscreen() } catch { /* Use the in-page expanded view below. */ }
+    if (document.fullscreenElement !== game) setIsExpanded(true)
   }
 
   if (youtubeId) return <div className="detail-player">
     <iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`} title={`Watch ${project.title}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
   </div>
 
-  if (media.playUrl) return <div className="detail-player game-player" ref={gameRef}>
+  if (media.playUrl) return <div className={isExpanded ? 'detail-player game-player is-expanded' : 'detail-player game-player'} ref={gameRef}>
     <div className="game-viewport" ref={viewportRef}>
       {started ? <iframe src={media.playUrl} title={`Play ${project.title}`} allow="autoplay; fullscreen; gamepad" allowFullScreen style={{ transform: `scale(${gameScale})`, opacity: gameScale ? 1 : 0 }} /> :
         <button className="play-game-poster" type="button" onClick={() => setStarted(true)}>
@@ -108,13 +123,13 @@ function EmbeddedMedia({ project, media }) {
           <span><span className="play-symbol">▶</span> PLAY IN THIS SITE <small>KEYBOARD RECOMMENDED</small></span>
         </button>}
     </div>
-    {started && <div className="game-controls"><span>960 × 540 / NATIVE FRAME · CLICK GAME TO FOCUS</span><button type="button" onClick={toggleFullscreen}>{isFullscreen ? '↙ EXIT FULLSCREEN' : '↗ EXPAND GAME'}</button></div>}
+    {started && <div className="game-controls"><span>960 × 540 / NATIVE FRAME · CLICK GAME TO FOCUS</span><button type="button" onClick={toggleFullscreen}>{isFullscreen ? '↙ EXIT FULLSCREEN' : isExpanded ? '↙ EXIT EXPANDED' : '↗ EXPAND GAME'}</button></div>}
   </div>
 
   return null
 }
 
-export default function ProjectDetail({ project, directory, index, total, previousId, nextId, onDismiss, crtEnabled }) {
+export default function ProjectDetail({ project, directory, index, total, previousId, nextId, onDismiss }) {
   const dialog = useRef(null)
   const detailScrollRef = useRef(null)
   const media = projectMedia[project.id] || {}
@@ -157,6 +172,5 @@ export default function ProjectDetail({ project, directory, index, total, previo
     <ScrollRail scrollRef={detailScrollRef} contentKey={project.id} controlsId="project-detail-scroll" label="Project details" className="detail-scroll-rail" />
     </div>
     </div>
-    {crtEnabled && <CRTScreen targetRef={dialog} local mediaSelector=".detail-player, .gallery-stage" />}
   </dialog>
 }
