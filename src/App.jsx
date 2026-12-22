@@ -1,195 +1,183 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { animations, assetUrl, games, illustrations, site, threeD } from './content'
 import ProjectDetail from './ProjectDetail'
 import './App.css'
+import './Machine.css'
 
 const allWork = [...games, ...threeD, ...animations, ...illustrations]
 const featuredWork = [games[0], threeD[1], illustrations[0], threeD[2]]
-const chapters = [
-  { key: 'games', number: '01', directory: 'GAMES', nav: 'GAMES', label: 'INTERACTIVE WORK', title: 'PLAYABLE', note: 'Small worlds, uneasy rules and games made to be explored.', projects: games },
-  { key: 'threeD', number: '02', directory: '3D', nav: '3D WORK', label: 'THREE-DIMENSIONAL WORK', title: 'BUILT WORLDS', note: 'Characters, spaces and movement built frame by frame.', projects: threeD },
-  { key: 'animation', number: '03', directory: 'ANIMATION', nav: 'ANIMATION', label: 'MOVING IMAGE', title: 'IN MOTION', note: 'Short films, pixel stories and experiments in motion.', projects: animations },
-  { key: 'illustration', number: '04', directory: 'ILLUSTRATION', nav: 'ILLUSTRATION', label: 'ILLUSTRATED WORK', title: 'STILL FRAMES', note: 'Painted scenes, character concepts and a story to read.', projects: illustrations },
+const modes = [
+  { id: 'home', number: '01', label: 'HOME', glyph: '⌂' },
+  { id: 'work', number: '02', label: 'ARCHIVE', glyph: '▦' },
+  { id: 'about', number: '03', label: 'ABOUT', glyph: '◉' },
+  { id: 'elsewhere', number: '04', label: 'LINKS', glyph: '↗' },
 ]
 const directories = [
-  { key: 'all', number: '00', directory: 'ALL', nav: 'ALL FILES', count: allWork.length },
-  ...chapters.map(chapter => ({ key: chapter.key, number: chapter.number, directory: chapter.directory, nav: chapter.nav, count: chapter.projects.length })),
+  { id: 'all', number: '00', label: 'ALL FILES', path: 'ALL', items: allWork },
+  { id: 'games', number: '01', label: 'GAMES', path: 'GAMES', items: games },
+  { id: 'threeD', number: '02', label: '3D WORK', path: '3D', items: threeD },
+  { id: 'animation', number: '03', label: 'MOTION', path: 'MOTION', items: animations },
+  { id: 'illustration', number: '04', label: 'ART', path: 'ART', items: illustrations },
 ]
-const leadProjects = new Set(['escape', 'sephora', 'college', 'stranger'])
 
-function Arrow({ direction = 'up' }) {
-  return <svg className="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-    {direction === 'down' ? <path d="M10 2v15m0 0-6-6m6 6 6-6" /> : <path d="M3 17 17 3M6 3h11v11" />}
-  </svg>
+function readRoute() {
+  const hash = window.location.hash.slice(1)
+  if (hash.startsWith('project/')) return { mode: 'work', projectId: hash.slice(8) }
+  if (hash === 'work' || hash.startsWith('work/')) {
+    const requested = hash.split('/')[1] || 'all'
+    return { mode: 'work', directory: directories.some(item => item.id === requested) ? requested : 'all' }
+  }
+  if (hash === 'about' || hash === 'elsewhere') return { mode: hash }
+  return { mode: 'home' }
 }
 
-function Header() {
-  const [open, setOpen] = useState(false)
-  const [location, setLocation] = useState('HOME')
-  const close = () => setOpen(false)
+function Arrow() {
+  return <svg className="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 17 17 3M6 3h11v11" /></svg>
+}
 
-  useEffect(() => {
-    const updateLocation = () => {
-      if (window.location.hash.startsWith('#project/')) { setLocation('FILE VIEW'); return }
-      const marker = window.scrollY + window.innerHeight * .35
-      const current = ['elsewhere', 'about', 'work'].find(id => marker >= document.getElementById(id)?.offsetTop)
-      setLocation(current ? current.toUpperCase() : 'HOME')
-    }
-    updateLocation()
-    window.addEventListener('scroll', updateLocation, { passive: true })
-    window.addEventListener('resize', updateLocation)
-    window.addEventListener('hashchange', updateLocation)
-    return () => {
-      window.removeEventListener('scroll', updateLocation)
-      window.removeEventListener('resize', updateLocation)
-      window.removeEventListener('hashchange', updateLocation)
-    }
-  }, [])
+function Screw() {
+  return <span className="machine-screw" aria-hidden="true" />
+}
 
-  return <header className="site-header" id="top">
-    <div className="page-width header-inner">
-      <a className="brand" href="#top" onClick={close} aria-label="Jermaine Tang, back to top">
-        <span className="brand-symbol" aria-hidden="true"><span /><span /><span /><span /></span>
-        <span>JERMAINE TANG<span className="brand-cursor">_</span></span>
-      </a>
-      <div className="machine-status"><i className="record-dot" /><span>JERMAINE_OS</span><b>/</b><span>LOCATION: {location}</span></div>
-      <nav id="site-navigation" className={open ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-        <a href="#work" onClick={close} aria-current={location === 'WORK' || location === 'FILE VIEW' ? 'location' : undefined}><span>01 /</span> WORK</a>
-        <a href="#about" onClick={close} aria-current={location === 'ABOUT' ? 'location' : undefined}><span>02 /</span> ABOUT</a>
-        <a href="#elsewhere" onClick={close} aria-current={location === 'ELSEWHERE' ? 'location' : undefined}><span>03 /</span> ELSEWHERE</a>
-      </nav>
-      <button className="menu-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="site-navigation">
-        {open ? 'CLOSE ×' : 'MENU +'}
-      </button>
+function ModeRail({ mode }) {
+  return <aside className="machine-mode-rail" aria-label="Machine modes">
+    <div className="rail-heading"><span>MODE SELECT</span><span>01—04</span></div>
+    <div className="mode-keys">
+      {modes.map(item => <a key={item.id} className={mode === item.id ? 'mode-key is-active' : 'mode-key'} href={item.id === 'home' ? '#home' : `#${item.id}`} aria-current={mode === item.id ? 'page' : undefined}>
+        <span className="mode-key-number">{item.number}</span><span className="mode-key-glyph" aria-hidden="true">{item.glyph}</span><span className="mode-key-name">{item.label}</span><span className="mode-key-led" aria-hidden="true" />
+      </a>)}
     </div>
-  </header>
+    <div className="rail-power" aria-hidden="true"><div className="power-ring"><span /></div><div><strong>MAIN POWER</strong><small>ONLINE / 01</small></div></div>
+    <div className="rail-vent" aria-hidden="true" />
+  </aside>
 }
 
-function FeaturedWork() {
-  const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
+function DirectoryRail({ mode, directory, onSelect }) {
+  const selected = directories.find(item => item.id === directory) || directories[0]
+  return <aside className="machine-directory-rail" aria-label="Work directories">
+    <div className="utility-lcd">
+      <div className="lcd-label">ACTIVE MODULE <span className="lcd-signal">●</span></div>
+      <strong>{mode === 'work' ? selected.label : modes.find(item => item.id === mode)?.label}</strong>
+      <div className="lcd-bottom"><span>SYS/JT-01</span><span>{mode === 'work' ? selected.items.length : allWork.length} FILES</span></div>
+    </div>
+    <div className="rail-heading"><span>LOAD DIRECTORY</span><span>A:\WORK</span></div>
+    <div className="directory-keys">
+      {directories.map(item => <button type="button" key={item.id} className={mode === 'work' && directory === item.id ? 'directory-key is-active' : 'directory-key'} onClick={() => onSelect(item.id)} aria-pressed={mode === 'work' && directory === item.id}>
+        <span className="directory-key-num">{item.number}</span><span className="directory-key-label">{item.label}</span><span className="directory-key-count">{String(item.items.length).padStart(2, '0')}</span>
+      </button>)}
+    </div>
+    <div className="utility-meter" aria-hidden="true"><span>DATA / SIGNAL</span><div>{Array.from({ length: 12 }, (_, index) => <i key={index} />)}</div><small>LINK STABLE</small></div>
+  </aside>
+}
 
-  useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-    const timer = window.setInterval(() => setActive((current) => (current + 1) % featuredWork.length), 8000)
-    return () => window.clearInterval(timer)
-  }, [paused])
-
-  const project = featuredWork[active]
-
-  return <div className="featured-shell" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-    <div className="featured-head"><span><span className="record-dot" /> CURRENTLY VIEWING</span><span>ARCHIVE FILE / 0{active + 1}</span></div>
-    <a className="featured-image-link" href={`#project/${project.id}`} aria-label={`View ${project.title} details`}>
-      <img key={project.id} src={assetUrl(project.image)} alt={project.imageAlt} fetchPriority={active === 0 ? 'high' : undefined} />
-      <span className="image-noise" aria-hidden="true" />
-      <span className="featured-open">OPEN FILE <Arrow /></span>
-    </a>
-    <div className="featured-foot">
-      <div><span className="micro-label">FEATURED WORK / 0{active + 1}</span><h2>{project.title}</h2><p>{project.category}</p></div>
-      <div className="feature-controls" aria-label="Featured work controls">
-        <button type="button" aria-label="Previous featured work" onClick={() => setActive((active - 1 + featuredWork.length) % featuredWork.length)}>←</button>
-        <span>0{active + 1} / 0{featuredWork.length}</span>
-        <button type="button" aria-label="Next featured work" onClick={() => setActive((active + 1) % featuredWork.length)}>→</button>
+function HomeScreen({ featuredIndex, onFeatureChange }) {
+  const project = featuredWork[featuredIndex]
+  return <div className="screen-home">
+    <div className="screen-topline"><span>BOOT COMPLETE / PERSONAL ARCHIVE</span><span className="screen-live"><i /> SYSTEM READY</span></div>
+    <div className="home-grid">
+      <div className="home-copy">
+        <span className="screen-overline">OPERATOR PROFILE / 001</span>
+        <h1>JERMAINE<br />TANG<span>.</span></h1>
+        <p>{site.intro}</p>
+        <a className="screen-primary" href="#work">ACCESS THE ARCHIVE <Arrow /></a>
+        <div className="home-index"><span>18 PROJECT FILES</span><span>04 DIRECTORIES</span></div>
+      </div>
+      <div className="home-feature">
+        <div className="home-feature-head"><span><i /> FEATURED FILE / {String(featuredIndex + 1).padStart(2, '0')}</span><span>PREVIEW MONITOR</span></div>
+        <a className="home-feature-image" href={`#project/${project.id}`} aria-label={`Open ${project.title}`}><img key={project.id} src={assetUrl(project.image)} alt={project.imageAlt} /><span className="monitor-scan" /><span className="feature-open">OPEN FILE <Arrow /></span></a>
+        <div className="home-feature-foot"><div><small>{project.category}</small><strong>{project.title}</strong></div><div className="feature-transport"><button type="button" onClick={() => onFeatureChange((featuredIndex - 1 + featuredWork.length) % featuredWork.length)} aria-label="Previous featured work">‹</button><span>{featuredIndex + 1} / {featuredWork.length}</span><button type="button" onClick={() => onFeatureChange((featuredIndex + 1) % featuredWork.length)} aria-label="Next featured work">›</button></div></div>
       </div>
     </div>
-    <div className={paused ? 'feature-progress paused' : 'feature-progress'} key={`${active}-${paused}`} aria-hidden="true"><span /></div>
+    <div className="home-instruction"><span>SELECT A MODE ON THE LEFT</span><span>LOAD A DIRECTORY ON THE RIGHT ↗</span></div>
   </div>
 }
 
-function Hero() {
-  return <section className="hero page-width" aria-labelledby="hero-title">
-    <div className="hero-copy">
-      <div className="hero-status"><span className="status-light" /> PORTFOLIO SYSTEM <span className="status-tail">/ ONLINE</span></div>
-      <p className="hero-overline">GAME ART · ILLUSTRATION · ANIMATION</p>
-      <h1 id="hero-title"><span>JERMAINE</span><span className="hero-second">TANG<span className="hero-period">.</span></span></h1>
-      <div className="hero-description"><span className="hero-cross" aria-hidden="true">✳</span><p>{site.intro}</p></div>
-      <a className="primary-link" href="#work">ENTER THE ARCHIVE <Arrow direction="down" /></a>
-      <p className="hero-index">SCROLL TO EXPLORE <span>↓</span> 001—{String(allWork.length).padStart(3, '0')}</p>
-    </div>
-    <FeaturedWork />
-  </section>
-}
-
-function SignalStrip() {
-  return <div className="signal-strip" aria-hidden="true"><div className="signal-track">
-    {Array.from({ length: 4 }, (_, i) => <span key={i}>GAME ART <b>✳</b> ILLUSTRATION <b>✳</b> ANIMATION <b>✳</b> STRANGE LITTLE WORLDS <b>✳</b> </span>)}
-  </div></div>
-}
-
-function ProjectCard({ project, index }) {
-  return <a className={leadProjects.has(project.id) ? 'project-card is-lead' : 'project-card'} href={`#project/${project.id}`} aria-label={`View ${project.title} details`}>
-    <div className="card-image">
-      <img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" />
-      <span className="image-noise" aria-hidden="true" />
-      <span className="card-index">FILE_{String(index + 1).padStart(3, '0')}</span>
-      <span className="card-action">OPEN FILE <Arrow /></span>
-    </div>
-    <div className="card-meta"><span>{project.category}</span><span>{String(index + 1).padStart(2, '0')}</span></div>
-    <h4>{project.title}</h4>
-    <p className="card-description">{project.description}</p>
-    <div className="card-detail">{project.detail}<Arrow /></div>
+function FileCard({ project, index }) {
+  return <a className="file-card" href={`#project/${project.id}`} aria-label={`Open ${project.title}`}>
+    <div className="file-thumb"><img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" /><span className="monitor-scan" /><span className="file-id">FILE_{String(index + 1).padStart(3, '0')}</span></div>
+    <div className="file-info"><span>{project.category}</span><strong>{project.title}</strong><small>OPEN RECORD <Arrow /></small></div>
   </a>
 }
 
-function WorkChapter({ chapter }) {
-  return <section className={`archive-chapter chapter-${chapter.key}`} aria-labelledby={`chapter-${chapter.key}`}>
-    <div className="chapter-line"><span>CHAPTER {chapter.number} / {chapter.label}</span><span>{String(chapter.projects.length).padStart(2, '0')} FILES IN THIS SERIES</span></div>
-    <div className="chapter-heading"><h3 id={`chapter-${chapter.key}`}>{chapter.title}<span>.</span></h3><p>{chapter.note}</p></div>
-    <div className="project-grid">{chapter.projects.map(project => <ProjectCard key={project.id} project={project} index={allWork.indexOf(project)} />)}</div>
-  </section>
+function ArchiveScreen({ directory }) {
+  const selected = directories.find(item => item.id === directory) || directories[0]
+  const groups = directory === 'all' ? directories.slice(1) : [selected]
+  return <div className="screen-archive">
+    <div className="screen-topline"><span>{`A:\\WORK\\${selected.path}`}</span><span>{String(selected.items.length).padStart(2, '0')} RECORDS LOADED</span></div>
+    <div className="archive-screen-heading"><span className="screen-overline">PROJECT MEMORY / DIRECTORY {selected.number}</span><h1>{selected.label}<span>_</span></h1><p>Select any file to view the work, images and playable media.</p></div>
+    {groups.map(group => <section className="file-group" key={group.id} aria-labelledby={`group-${group.id}`}>
+      <div className="file-group-heading"><h2 id={`group-${group.id}`}>{group.number} / {group.label}</h2><span>{String(group.items.length).padStart(2, '0')} FILES</span></div>
+      <div className="file-grid">{group.items.map(project => <FileCard key={project.id} project={project} index={allWork.indexOf(project)} />)}</div>
+    </section>)}
+    <div className="screen-end">END OF DIRECTORY <span>■</span></div>
+  </div>
 }
 
-function Work() {
-  const [filter, setFilter] = useState('all')
-  const visibleChapters = filter === 'all' ? chapters : chapters.filter(chapter => chapter.key === filter)
-  const visibleCount = visibleChapters.reduce((count, chapter) => count + chapter.projects.length, 0)
-  const currentDirectory = directories.find(directory => directory.key === filter)
-
-  return <section className="work-section" id="work">
-    <div className="page-width">
-      <div className="section-topline"><span>01 / SELECTED WORK</span><span>ARCHIVE: {String(allWork.length).padStart(2, '0')} FILES</span></div>
-      <div className="work-heading"><div><p className="eyebrow">PROJECT DIRECTORY</p><h2>THE <em>ARCHIVE</em><span>.</span></h2></div><p>Games, 3D scenes, moving images and illustrations, from offbeat experiments to strange little stories.</p></div>
-      <div className="archive-console" aria-label="Work archive directory selector">
-        <div className="console-head"><span>JERMAINE_OS / ARCHIVE TERMINAL</span><span><i className="record-dot" /> SYSTEM READY</span></div>
-        <div className="console-display" aria-live="polite"><span className="console-prompt">&gt;</span><span className="console-path" key={filter}>{`A:\\WORK\\${currentDirectory.directory}`}</span><span className="console-results">{String(visibleCount).padStart(2, '0')} FILES FOUND</span></div>
-        <div className="console-keys" role="group" aria-label="Browse work by directory">
-          {directories.map(directory => <button type="button" className={filter === directory.key ? 'console-key is-active' : 'console-key'} key={directory.key} onClick={() => setFilter(directory.key)} aria-pressed={filter === directory.key}><span className="key-number">{directory.number} /</span><span className="key-name">{directory.nav}</span><span className="key-count">{String(directory.count).padStart(2, '0')}</span></button>)}
-        </div>
-        <div className="console-foot"><span>SELECT A DIRECTORY TO BROWSE</span><span>OPEN A FILE TO VIEW ↗</span></div>
-      </div>
-      <div className="chapter-stack" key={filter}>{visibleChapters.map(chapter => <WorkChapter key={chapter.key} chapter={chapter} />)}</div>
-      <div className="archive-end"><span>END OF ARCHIVE</span><span>✳</span><span>{String(visibleCount).padStart(2, '0')} FILES DISPLAYED</span></div>
-    </div>
-  </section>
+function AboutScreen() {
+  return <div className="screen-about">
+    <div className="screen-topline"><span>A:\SYSTEM\OPERATOR</span><span>PERSONNEL FILE / 001</span></div>
+    <div className="about-screen-grid"><div className="operator-card"><div className="operator-mark">JT<span>_</span></div><div className="operator-card-bottom"><span>IDENTITY VERIFIED</span><span>01 / HUMAN</span></div></div><div className="about-screen-copy"><span className="screen-overline">SUBJECT / JERMAINE TANG</span><h1>HELLO,<br />I'M JERMAINE<span>.</span></h1><p>I’m a game artist, illustrator and 2D &amp; 3D animator interested in characters, worlds and visual storytelling. My work moves between solo games, digital painting, 3D scenes and collaborative films.</p><p>I like playful ideas with an uneasy edge — the kind that leave a little afterimage.</p></div></div>
+    <div className="tools-panel"><span>KNOWN TOOLS / FORMATS</span><div>UNITY <b>/</b> MAYA <b>/</b> BLENDER <b>/</b> UNREAL ENGINE <b>/</b> PHOTOSHOP <b>/</b> AFTER EFFECTS <b>/</b> PROCREATE</div></div>
+  </div>
 }
 
-function About() {
-  return <section className="about-section" id="about"><div className="page-width">
-    <div className="section-topline"><span>02 / PERSONNEL FILE</span><span>SUBJECT: JERMAINE TANG</span></div>
-    <div className="about-layout"><div><p className="eyebrow">BEHIND THE SCREEN</p><h2>HELLO,<br />I'M <span>JERMAINE.</span></h2><div className="about-glyph" aria-hidden="true">✳</div></div>
-      <div className="about-body"><p>I’m a game artist, illustrator and 2D &amp; 3D animator interested in characters, worlds and visual storytelling. My work moves between solo games, digital painting, 3D scenes and collaborative films.</p><p>I like playful ideas with an uneasy edge — the kind that leave a little afterimage.</p><div className="about-tools"><span>TOOLS &amp; FORMATS SEEN IN THE ARCHIVE</span><div>UNITY <b>/</b> MAYA <b>/</b> BLENDER <b>/</b> UNREAL ENGINE <b>/</b> PHOTOSHOP <b>/</b> AFTER EFFECTS <b>/</b> PROCREATE</div></div></div>
-    </div>
-  </div></section>
-}
-
-function Footer() {
-  return <footer className="site-footer" id="elsewhere"><div className="page-width">
-    <div className="section-topline"><span>03 / ELSEWHERE</span><span>END OF TRANSMISSION</span></div>
-    <div className="footer-main"><div><p className="eyebrow">FIND MORE WORK</p><h2>KEEP<br /><span>EXPLORING.</span></h2></div><div className="footer-links"><a href={site.itch} target="_blank" rel="noopener noreferrer">ITCH.IO <Arrow /></a><a href={site.legacy} target="_blank" rel="noopener noreferrer">OLDER PORTFOLIO <Arrow /></a></div></div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} JERMAINE TANG</span><span>GAME ART / ILLUSTRATION / ANIMATION</span><a href="#top">BACK TO TOP ↑</a></div>
-  </div></footer>
+function ElsewhereScreen() {
+  return <div className="screen-elsewhere">
+    <div className="screen-topline"><span>A:\SYSTEM\EXTERNAL</span><span>02 SIGNALS AVAILABLE</span></div>
+    <span className="screen-overline">EXTERNAL CONNECTIONS / 004</span><h1>KEEP<br />EXPLORING<span>.</span></h1><p>The work lives here. These links lead to the original published pages and earlier portfolio.</p>
+    <div className="external-list"><a href={site.itch} target="_blank" rel="noopener noreferrer"><span>01</span><strong>ITCH.IO</strong><small>GAMES & EXPERIMENTS</small><Arrow /></a><a href={site.legacy} target="_blank" rel="noopener noreferrer"><span>02</span><strong>OLDER PORTFOLIO</strong><small>PREVIOUS ARCHIVE</small><Arrow /></a></div>
+  </div>
 }
 
 export default function App() {
-  const [openId, setOpenId] = useState(() => window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null)
+  const [route, setRoute] = useState(readRoute)
+  const [directory, setDirectory] = useState(() => readRoute().directory || 'all')
+  const [featuredIndex, setFeaturedIndex] = useState(0)
+  const lastArchiveHash = useRef(window.location.hash.startsWith('#work') ? window.location.hash : '#work')
+  const screenRef = useRef(null)
+
   useEffect(() => {
-    const sync = () => setOpenId(window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : null)
+    const sync = () => {
+      const next = readRoute()
+      setRoute(next)
+      if (next.directory) { setDirectory(next.directory); lastArchiveHash.current = window.location.hash }
+    }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
-  const dismiss = useCallback(() => { if (window.location.hash.startsWith('#project/')) window.location.hash = 'work' }, [])
-  const index = allWork.findIndex(project => project.id === openId)
-  const project = index >= 0 ? allWork[index] : null
+  useEffect(() => { if (screenRef.current) screenRef.current.scrollTop = 0 }, [route.mode, directory])
 
-  return <><Header /><main><Hero /><SignalStrip /><Work /><About /></main><Footer />{project && <ProjectDetail key={project.id} project={project} directory={chapters.find(chapter => chapter.projects.includes(project))?.directory || 'WORK'} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} />}</>
+  const openDirectory = (id) => { window.location.hash = id === 'all' ? 'work' : `work/${id}` }
+  const cycleMode = (delta) => {
+    const current = modes.findIndex(item => item.id === route.mode)
+    const next = modes[(current + delta + modes.length) % modes.length].id
+    window.location.hash = next === 'home' ? 'home' : next === 'work' ? 'work' : next
+  }
+  const dismiss = useCallback(() => { window.location.hash = lastArchiveHash.current.slice(1) }, [])
+  const index = allWork.findIndex(project => project.id === route.projectId)
+  const project = index >= 0 ? allWork[index] : null
+  const projectDirectory = project ? directories.slice(1).find(item => item.items.includes(project))?.path || 'WORK' : 'WORK'
+  const currentDirectory = directories.find(item => item.id === directory) || directories[0]
+
+  return <div className="machine-page">
+    <div className="machine-shell">
+      <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / PERSONAL ARCHIVE TERMINAL</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
+      <div className="machine-main">
+        <ModeRail mode={route.mode} />
+        <main className="machine-display" aria-label="Portfolio display">
+          <div className="display-bezel"><Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
+          <div className="display-screen" ref={screenRef} key="primary-display">
+            {route.mode === 'home' && <HomeScreen featuredIndex={featuredIndex} onFeatureChange={setFeaturedIndex} />}
+            {route.mode === 'work' && <ArchiveScreen directory={directory} />}
+            {route.mode === 'about' && <AboutScreen />}
+            {route.mode === 'elsewhere' && <ElsewhereScreen />}
+          </div>
+          <div className="display-lip"><span><i /> DISPLAY ACTIVE</span><span>NO SIGNAL LOSS</span></div>
+        </main>
+        <DirectoryRail mode={route.mode} directory={directory} onSelect={openDirectory} />
+      </div>
+      <footer className="machine-bottom"><div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
+    </div>
+    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} />}
+  </div>
 }
