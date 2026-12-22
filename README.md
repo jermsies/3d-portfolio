@@ -1,28 +1,27 @@
-# Playfield — Creative Archive
+# Jermaine Tang — Portfolio
 
-A responsive creative portfolio with a restrained retro-horror interface. The opening scene is a low-poly, pixel-rendered forest environment built with React Three Fiber and Three.js.
+A responsive portfolio for Jermaine Tang's games and animation. Its visual direction takes cues from restrained PSX horror interfaces: black panels, pixel type, screen texture and small red signal accents. Featured games cycle automatically and can be changed manually; the work archive can be filtered by medium.
 
 ## Run locally
 
-~~~sh
+```sh
 npm install
 npm run dev
-~~~
+```
 
-Open the URL printed by Vite. The project is configured for the `/3d-portfolio/` base path.
+Open the URL printed by Vite. The site uses the `/3d-portfolio/` base path for GitHub Pages, so local links may use that prefix.
 
-~~~sh
+```sh
+npm run lint
 npm run build
 npm run preview
-npm run lint
-~~~
+```
 
-## Customize
+## Edit content
 
-- Edit `src/content.js` to change the portfolio name, contact email and project descriptions.
-- Edit the profile copy in `src/App.jsx`.
-- The interactive scene lives in `src/EnvironmentStage.jsx`. Drag the viewport or use the controls beneath it to change the view.
-- Project illustrations are in `src/ProjectArt.jsx`.
-- Colors and typography are defined in `src/index.css` and `src/App.css`.
+- Project titles, copy, external links and image filenames are in `src/content.js`.
+- Project artwork is in `public/work/`. The media comes from Jermaine's published portfolio and video thumbnails.
+- Page structure and interaction are in `src/App.jsx`.
+- Colors, type and layout are in `src/index.css` and `src/App.css`.
 
-The included projects, name and email are placeholders. Replace them with your own work and contact details before publishing. A static illustration is shown when WebGL is unavailable.
+No contact address is displayed yet. The footer links to Jermaine's itch.io profile and older portfolio.

@@ -1,130 +1,139 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import ProjectArt from './ProjectArt'
-import { portfolio } from './content'
+import { useEffect, useState } from 'react'
+import { animations, assetUrl, games, site } from './content'
 import './App.css'
 
-const EnvironmentStage = lazy(() => import('./EnvironmentStage'))
+const allWork = [...games, ...animations]
 
-function ScenePreview() {
-  return <div className="environment-frame" aria-label="Loading scene viewer">
-    <div className="frame-header"><span><i className="frame-square"/> SCENE VIEWER</span><span>FIG. 01</span></div>
-    <div className="environment-view preview-view"><ProjectArt id="nightfall"/></div>
-    <div className="frame-footer"><span className="scene-caption"><b>Nightfall House</b><small>FIG. 01 / ENVIRONMENT STUDY</small></span></div>
-  </div>
-}
-
-function Mark() {
-  return <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M1 1h38v38H1z" fill="none" stroke="currentColor" strokeWidth="2"/>
-    <path d="M8 7h21v3h4v13h-4v3H16v7H8zM16 13v7h10v-7z" fill="currentColor" fillRule="evenodd"/>
-    <path d="M23 29h10v4H23z" fill="currentColor"/>
-  </svg>
-}
-
-function Arrow({ down = false }) {
-  return <svg className="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    {down ? <path d="M5 5l14 14M7 19h12V7"/> : <path d="M5 19 19 5M7 5h12v12"/>}
+function Arrow({ direction = 'up' }) {
+  return <svg className="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    {direction === 'down' ? <path d="M10 2v15m0 0-6-6m6 6 6-6" /> : <path d="M3 17 17 3M6 3h11v11" />}
   </svg>
 }
 
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const close = () => setMenuOpen(false)
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+
   return <header className="site-header" id="top">
-    <div className="header-inner page-width">
-      <a className="brand" href="#top" onClick={close} aria-label={portfolio.name + ' home'}>
-        <Mark/>
-        <span className="brand-text"><strong>{portfolio.name}</strong><small>Creative archive</small></span>
+    <div className="page-width header-inner">
+      <a className="brand" href="#top" onClick={close} aria-label="Jermaine Tang, back to top">
+        <span className="brand-symbol" aria-hidden="true"><span /><span /><span /><span /></span>
+        <span>JERMAINE TANG<span className="brand-cursor">_</span></span>
       </a>
-      <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-        {[['01','Work','#work'],['02','About','#about'],['03','Contact','#contact']].map(([number,label,href]) =>
-          <a href={href} key={href} onClick={close}><span>{number}</span>{label}</a>
-        )}
+      <nav id="site-navigation" className={open ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
+        <a href="#work" onClick={close}><span>01 /</span> WORK</a>
+        <a href="#about" onClick={close}><span>02 /</span> ABOUT</a>
+        <a href="#elsewhere" onClick={close}><span>03 /</span> ELSEWHERE</a>
       </nav>
-      <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-        {menuOpen ? 'Close' : 'Menu'}
+      <button className="menu-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="site-navigation">
+        {open ? 'CLOSE ×' : 'MENU +'}
       </button>
     </div>
   </header>
 }
 
-function ProjectDialog({ dialog, project, onClose }) {
+function FeaturedWork() {
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+
   useEffect(() => {
-    if (project && !dialog.current.open) dialog.current.showModal()
-  }, [dialog, project])
-  return <dialog ref={dialog} className="project-dialog" onClose={onClose} aria-labelledby="dialog-title" aria-describedby="dialog-description"
-    onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
-    {project && <div className="dialog-inner">
-      <button className="dialog-close" type="button" onClick={() => dialog.current.close()} aria-label="Close project">×</button>
-      <div className="dialog-art"><ProjectArt id={project.id}/></div>
-      <div className="dialog-copy">
-        <span className="eyebrow"><i/> Concept study / {project.category}</span>
-        <h2 id="dialog-title">{project.name}</h2>
-        <p id="dialog-description">{project.description}</p>
-        <div className="tags">{project.tools.map(tool => <span key={tool}>{tool}</span>)}</div>
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % games.length), 8000)
+    return () => window.clearInterval(timer)
+  }, [paused])
+
+  const project = games[active]
+
+  return <div className="featured-shell" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div className="featured-head"><span><span className="record-dot" /> CURRENTLY VIEWING</span><span>GAME FILE / 0{active + 1}</span></div>
+    <a className="featured-image-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} on itch.io`}>
+      <img key={project.id} src={assetUrl(project.image)} alt={project.imageAlt} fetchPriority={active === 0 ? 'high' : undefined} />
+      <span className="image-noise" aria-hidden="true" />
+      <span className="featured-open">OPEN FILE <Arrow /></span>
+    </a>
+    <div className="featured-foot">
+      <div><span className="micro-label">FEATURED GAME / 0{active + 1}</span><h2>{project.title}</h2><p>{project.category}</p></div>
+      <div className="feature-controls" aria-label="Featured game controls">
+        <button type="button" aria-label="Previous featured game" onClick={() => setActive((active - 1 + games.length) % games.length)}>←</button>
+        <span>0{active + 1} / 0{games.length}</span>
+        <button type="button" aria-label="Next featured game" onClick={() => setActive((active + 1) % games.length)}>→</button>
       </div>
-    </div>}
-  </dialog>
+    </div>
+    <div className={paused ? 'feature-progress paused' : 'feature-progress'} key={`${active}-${paused}`} aria-hidden="true"><span /></div>
+  </div>
+}
+
+function Hero() {
+  return <section className="hero page-width" aria-labelledby="hero-title">
+    <div className="hero-copy">
+      <div className="hero-status"><span className="status-light" /> PORTFOLIO SYSTEM <span className="status-tail">/ ONLINE</span></div>
+      <p className="hero-overline">GAME ARTIST · 2D &amp; 3D ANIMATOR</p>
+      <h1 id="hero-title"><span>JERMAINE</span><span className="hero-second">TANG<span className="hero-period">.</span></span></h1>
+      <div className="hero-description"><span className="hero-cross" aria-hidden="true">✳</span><p>{site.intro}</p></div>
+      <a className="primary-link" href="#work">EXPLORE THE WORK <Arrow direction="down" /></a>
+      <p className="hero-index">SCROLL TO EXPLORE <span>↓</span> 001—010</p>
+    </div>
+    <FeaturedWork />
+  </section>
+}
+
+function SignalStrip() {
+  return <div className="signal-strip" aria-hidden="true"><div className="signal-track">
+    {Array.from({ length: 4 }, (_, i) => <span key={i}>GAME ART <b>✳</b> ANIMATION <b>✳</b> STRANGE LITTLE WORLDS <b>✳</b> </span>)}
+  </div></div>
+}
+
+function ProjectCard({ project, index }) {
+  return <a className="project-card" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`${project.title}, ${project.destination.toLowerCase()}`}>
+    <div className="card-image">
+      <img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" />
+      <span className="image-noise" aria-hidden="true" />
+      <span className="card-index">FILE_{String(index + 1).padStart(3, '0')}</span>
+      <span className="card-action">{project.destination} <Arrow /></span>
+    </div>
+    <div className="card-meta"><span>{project.category}</span><span>0{index + 1}</span></div>
+    <h3>{project.title}</h3>
+    <p className="card-description">{project.description}</p>
+    <div className="card-detail">{project.detail}<Arrow /></div>
+  </a>
 }
 
 function Work() {
-  const dialog = useRef(null)
-  const [selected, setSelected] = useState(null)
+  const [filter, setFilter] = useState('all')
+  const visible = filter === 'games' ? games : filter === 'animation' ? animations : allWork
+
   return <section className="work-section" id="work">
     <div className="page-width">
-      <div className="section-heading">
-        <div><span className="eyebrow"><i/> Archive / 01</span><h2>Project index<span className="accent-dot">.</span></h2></div>
-        <span className="section-aside">{String(portfolio.projects.length).padStart(2, '0')} records</span>
+      <div className="section-topline"><span>01 / SELECTED WORK</span><span>ARCHIVE: {String(allWork.length).padStart(2, '0')} FILES</span></div>
+      <div className="work-heading"><div><p className="eyebrow">PROJECT DIRECTORY</p><h2>THE <em>ARCHIVE</em><span>.</span></h2></div><p>Games and moving images, from offbeat experiments to strange little stories.</p></div>
+      <div className="filter-bar" role="group" aria-label="Filter work">
+        {[['all', 'ALL FILES', allWork.length], ['games', 'GAMES', games.length], ['animation', 'ANIMATION', animations.length]].map(([key, label, count]) =>
+          <button type="button" className={filter === key ? 'filter active' : 'filter'} key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>{label} <span>{String(count).padStart(2, '0')}</span></button>
+        )}
       </div>
-      <div className="project-grid">
-        {portfolio.projects.map((project, index) => <button type="button" className="project-card" key={project.id} onClick={() => setSelected(project)}>
-          <div className="project-art"><ProjectArt id={project.id}/><span className="art-index">FILE {String(index+1).padStart(3,'0')}</span></div>
-          <div className="project-info">
-            <div><span className="project-category">{project.category}</span><h3>{project.name}</h3></div>
-            <span className="project-arrow"><Arrow/></span>
-          </div>
-        </button>)}
-      </div>
+      <div className="project-grid" key={filter}>{visible.map(project => <ProjectCard key={project.id} project={project} index={allWork.indexOf(project)} />)}</div>
+      <div className="archive-end"><span>END OF ARCHIVE</span><span>✳</span><span>{String(visible.length).padStart(2, '0')} FILES DISPLAYED</span></div>
     </div>
-    <ProjectDialog dialog={dialog} project={selected} onClose={() => setSelected(null)}/>
   </section>
 }
 
 function About() {
-  return <section className="about-section" id="about">
-    <div className="page-width about-inner">
-      <div><span className="eyebrow"><i/> Profile / 02</span><h2>About<span className="accent-dot">.</span></h2></div>
-      <div className="about-copy">
-        <p>I’m a creative developer drawn to atmospheric worlds, interactive design and the expressive possibilities of the web.</p>
-        <p>My practice brings visual storytelling and code together to create experiences with a sense of place.</p>
-        <div className="tags"><span>Creative development</span><span>3D & motion</span><span>World building</span></div>
-      </div>
+  return <section className="about-section" id="about"><div className="page-width">
+    <div className="section-topline"><span>02 / PERSONNEL FILE</span><span>SUBJECT: JERMAINE TANG</span></div>
+    <div className="about-layout"><div><p className="eyebrow">BEHIND THE SCREEN</p><h2>HELLO,<br />I'M <span>JERMAINE.</span></h2><div className="about-glyph" aria-hidden="true">✳</div></div>
+      <div className="about-body"><p>I’m a game artist and 2D &amp; 3D animator interested in characters, worlds and visual storytelling. My work moves between solo games, pixel animation and collaborative films.</p><p>I like playful ideas with an uneasy edge — the kind that leave a little afterimage.</p><div className="about-tools"><span>TOOLS &amp; FORMATS SEEN IN THE ARCHIVE</span><div>UNITY <b>/</b> BLENDER <b>/</b> PHOTOSHOP <b>/</b> AFTER EFFECTS <b>/</b> PROCREATE</div></div></div>
     </div>
-  </section>
+  </div></section>
+}
+
+function Footer() {
+  return <footer className="site-footer" id="elsewhere"><div className="page-width">
+    <div className="section-topline"><span>03 / ELSEWHERE</span><span>END OF TRANSMISSION</span></div>
+    <div className="footer-main"><div><p className="eyebrow">FIND MORE WORK</p><h2>KEEP<br /><span>EXPLORING.</span></h2></div><div className="footer-links"><a href={site.itch} target="_blank" rel="noopener noreferrer">ITCH.IO <Arrow /></a><a href={site.legacy} target="_blank" rel="noopener noreferrer">OLDER PORTFOLIO <Arrow /></a></div></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} JERMAINE TANG</span><span>GAME ART / ANIMATION / ODDITIES</span><a href="#top">BACK TO TOP ↑</a></div>
+  </div></footer>
 }
 
 export default function App() {
-  return <>
-    <Header/>
-    <main>
-      <section className="hero page-width" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <span className="eyebrow hero-eyebrow"><i/> Portfolio / 001</span>
-          <h1 id="hero-title">Creative<br/><span>Archive</span><b>.</b></h1>
-          <p>A collection of interactive worlds, 3D environments and digital experiments.</p>
-          <a className="primary-button" href="#work">Browse projects <span><Arrow down/></span></a>
-        </div>
-        <Suspense fallback={<ScenePreview/>}><EnvironmentStage/></Suspense>
-      </section>
-      <Work/>
-      <About/>
-      <section className="contact-section" id="contact">
-        <div className="page-width contact-inner">
-          <div><span className="eyebrow"><i/> Contact / 03</span><h2>Get in touch<span className="accent-dot">.</span></h2></div>
-          <a className="contact-link" href={'mailto:' + portfolio.email}>{portfolio.email} <Arrow/></a>
-        </div>
-      </section>
-    </main>
-    <footer className="site-footer"><div className="page-width footer-inner"><span>{portfolio.name} / Creative archive</span><a href="#top">Back to top ↑</a></div></footer>
-  </>
+  return <><Header /><main><Hero /><SignalStrip /><Work /><About /></main><Footer /></>
 }
