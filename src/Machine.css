@@ -393,7 +393,7 @@
 .rail-vent { border-color: #070707; background: repeating-linear-gradient(0deg, #0d0d0b 0 3px, #37352f 3px 5px); box-shadow: inset 0 3px 6px #000, 0 1px 0 #555044; }
 .machine-display { position: relative; border-color: #181917; border-radius: 4px; background: #020302; box-shadow: 0 0 0 1px #70695a, 0 5px 0 #050505, inset 0 0 0 2px #000, inset 0 0 25px #000; }
 .display-content-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
-.crt-screen-layer { position: fixed; z-index: 20; inset: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; image-rendering: pixelated; }
+.crt-screen-layer { position: fixed; z-index: 20; inset: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
 .project-dialog .crt-screen-local { position: absolute; z-index: 20; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
 .display-bezel { border-color: #030303; background: linear-gradient(#373630, #1d1d1b); color: #d4c9a6; }
 .display-resolution { color: #8e866c; }
@@ -509,8 +509,8 @@
 .game-player:fullscreen .game-controls { width: 100%; }
 
 @media (min-width: 1121px) {
-  .machine-page { --machine-gutter: clamp(18px, 2.15vw, 34px); padding: var(--machine-gutter); }
-  .machine-shell { display: flex; flex-direction: column; width: min(100%, 1600px); height: calc(100vh - 2 * var(--machine-gutter)); min-height: 650px; border-radius: 8px; }
+  .machine-page { --machine-gutter: clamp(18px, 2.15vw, 34px); display: flex; align-items: center; justify-content: center; padding: var(--machine-gutter); }
+  .machine-shell { display: flex; flex-direction: column; width: min(100%, 1600px); height: min(calc(100dvh - 2 * var(--machine-gutter)), 960px); min-height: 650px; border-radius: 8px; }
   .machine-shell::before { border-radius: 6px; }
   .machine-top { flex: none; min-height: 70px; }
   .machine-main { flex: 1; min-height: 0; grid-template-columns: clamp(180px, 14vw, 220px) minmax(0, 1fr) clamp(205px, 16vw, 250px); gap: 10px; padding: 13px 14px; }

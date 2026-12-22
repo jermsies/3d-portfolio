@@ -21,18 +21,13 @@ float hash(vec2 point) {
 
 void main() {
   vec2 pixel = vec2(v_uv.x * u_size.x, (1.0 - v_uv.y) * u_size.y);
-  float line = mod(floor(pixel.y / 2.0), 2.0);
-  float frame = floor(u_time * 18.0);
-  float noise = hash(floor(pixel) + vec2(frame * 31.0, frame * 17.0));
+  float line = 0.5 + 0.5 * cos(pixel.y * 6.2831853 / 7.0);
+  float frame = floor(u_time * 15.0);
+  float noise = hash(floor(pixel / 3.0) + vec2(frame * 31.0, frame * 17.0));
   vec2 centered = v_uv * 2.0 - 1.0;
-  float vignette = smoothstep(0.3, 1.5, dot(centered, centered));
-  float triad = mod(floor(pixel.x), 3.0);
-  vec3 phosphor = triad < 1.0 ? vec3(0.9, 0.35, 0.28) :
-                  (triad < 2.0 ? vec3(0.25, 0.7, 0.45) : vec3(0.28, 0.4, 0.85));
-  float fleck = max(noise - 0.52, 0.0);
-  vec3 tint = phosphor * 0.06 + vec3(0.85, 0.72, 0.49) * fleck * 0.8;
-  float opacity = 0.035 + line * 0.085 + vignette * 0.03 + abs(noise - 0.5) * 0.05;
-  gl_FragColor = vec4(tint, opacity);
+  float vignette = smoothstep(0.55, 1.75, dot(centered, centered));
+  float opacity = 0.01 + line * 0.07 + noise * 0.025 + vignette * 0.018;
+  gl_FragColor = vec4(vec3(0.18, 0.16, 0.12), opacity);
 }`
 
 function compile(gl, type, source) {
