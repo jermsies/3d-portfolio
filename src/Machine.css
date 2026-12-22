@@ -317,3 +317,169 @@
   .machine-transport button, .machine-transport a { flex: 1; padding: 7px 5px; font-size: 7px; }
   .machine-copyright { margin-left: auto; }
 }
+
+/* The second casing: black PSX-era memory hardware with yellow phosphor. */
+.machine-page {
+  --amber: #f2cf55;
+  --phosphor: #f4dd84;
+  --signal: #f2cf55;
+  --machine-line: #494844;
+  background:
+    radial-gradient(circle at 50% -20%, rgba(151, 123, 37, .12), transparent 45%),
+    repeating-linear-gradient(90deg, rgba(255, 220, 115, .025) 0 1px, transparent 1px 48px),
+    #050505;
+}
+.machine-shell {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  border-color: #56534a;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #33312d 0, #171716 2%, #0d0e0d 40%, #1b1b19 98%, #35332e);
+  box-shadow: inset 0 1px 0 #777162, inset 0 -4px 10px #000, 0 10px 55px #000;
+}
+.machine-shell::before { border-color: rgba(250, 224, 127, .1); border-radius: 2px; }
+.machine-shell::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  opacity: .15;
+  background: repeating-radial-gradient(circle at 10% 20%, transparent 0 3px, rgba(231, 206, 129, .08) 4px 4.5px);
+  mix-blend-mode: screen;
+}
+.machine-top { border-color: #050505; box-shadow: 0 1px 0 #555047; }
+.machine-screw { border-color: #0a0a09; background: linear-gradient(130deg, #bbb5a3, #4a4841 56%, #1a1a18); box-shadow: 0 1px 1px #000, inset 1px 1px 1px #ded7bd; }
+.machine-screw::after { background: #151412; }
+.machine-brand span { color: #9c9583; }
+.machine-brand strong { color: #f4e8bd; text-shadow: 2px 0 rgba(212, 52, 40, .25), -2px 0 rgba(123, 157, 168, .2); }
+.machine-top-vents { border-color: #090909; background: repeating-linear-gradient(90deg, #070707 0 5px, #30302c 5px 8px); box-shadow: inset 0 3px 6px #000, 0 1px 0 #605b4f; }
+.machine-on { border-color: #080807; background: #10100e; color: var(--amber); box-shadow: inset 0 2px 5px #000, 0 1px 0 #555144; }
+.machine-on i, .screen-live i, .display-lip i { background: var(--amber); box-shadow: 0 0 10px rgba(242,207,85,.7); }
+.machine-mode-rail, .machine-directory-rail {
+  border-color: #555148;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #22221f, #101110 60%, #151512);
+  box-shadow: inset 0 1px 0 #686255, inset 0 -3px 7px #000, 0 3px 0 #060606;
+}
+.rail-heading { border-color: #45413a; color: #c5bda5; }
+.rail-heading span:last-child { color: #918973; }
+.mode-key, .directory-key {
+  border-color: #686157;
+  border-radius: 2px;
+  background: linear-gradient(#34332d, #1b1b19 55%, #111110);
+  color: #e5dfca;
+  box-shadow: inset 0 2px 1px #777064, inset 0 -4px 5px #070707, 0 5px 0 #050505;
+}
+.mode-key:hover, .mode-key:focus-visible, .directory-key:hover, .directory-key:focus-visible { border-color: var(--amber); color: #fff1b9; }
+.mode-key.is-active, .directory-key.is-active {
+  border-color: var(--amber);
+  background: linear-gradient(#363020, #191812 70%);
+  color: var(--amber);
+  box-shadow: inset 0 2px 7px #000, 0 1px 0 #000, 0 0 14px rgba(242,207,85,.1);
+}
+.mode-key-number, .directory-key-num, .directory-key-count { color: #aaa28d; }
+.mode-key-led { background: #4f4d43; }
+.mode-key.is-active .mode-key-led { background: var(--amber); box-shadow: 0 0 9px var(--amber); }
+.rail-power { border-color: #48443b; }
+.power-ring { border-color: #080808; background: radial-gradient(circle at 35% 30%, #6d685b, #20201b 60%, #080808); box-shadow: 0 2px 0 #625d50, inset 0 0 6px #000; }
+.power-ring span { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+.rail-power strong { color: #e6ddc4; }
+.rail-power small { color: #b7a75f; }
+.rail-vent { border-color: #070707; background: repeating-linear-gradient(0deg, #0d0d0b 0 3px, #37352f 3px 5px); box-shadow: inset 0 3px 6px #000, 0 1px 0 #555044; }
+.machine-display { border-color: #181917; border-radius: 4px; background: #020302; box-shadow: 0 0 0 1px #70695a, 0 5px 0 #050505, inset 0 0 0 2px #000, inset 0 0 25px #000; }
+.display-bezel { border-color: #030303; background: linear-gradient(#373630, #1d1d1b); color: #d4c9a6; }
+.display-resolution { color: #8e866c; }
+.display-screen {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at 50% 15%, #1e1c15, #0b0c0b 60%, #050505);
+  color: #ede7d2;
+  scrollbar-color: #8b793f #10100d;
+}
+.display-screen::-webkit-scrollbar-track { background: #0b0b0a; }
+.display-screen::-webkit-scrollbar-thumb { background: #8b793f; }
+.display-screen:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.display-lip { border-color: #514b3e; background: linear-gradient(#2c2b26, #1a1a18); color: #b8ae92; }
+.screen-topline { border-color: #484238; color: #c1b596; }
+.screen-live { color: var(--amber); }
+.home-copy p, .about-screen-copy p, .screen-elsewhere > p { color: #d1cbb8; }
+.home-index { color: #a9a088; }
+.screen-primary { border-color: #f1cf5f; background: linear-gradient(#f6d66f, #c39c38); color: #11100c; box-shadow: 0 4px 0 #66511f, inset 0 1px 0 #fff2ac; }
+.screen-primary:hover { box-shadow: 0 2px 0 #66511f, inset 0 1px 0 #fff2ac; }
+.home-feature { border-color: #75694d; border-radius: 2px; background: #171612; box-shadow: 0 0 0 5px #070707, inset 0 1px 0 #a79a78; }
+.home-feature-head { border-color: #4d4534; color: #beb39a; }
+.home-feature-image, .file-thumb { background: #030303; }
+.feature-open { border-color: var(--amber); border-radius: 2px; background: #10100e; color: var(--amber); }
+.home-feature-foot { background: #13130f; }
+.feature-transport { color: #c5b99a; }
+.feature-transport button { border-color: #766b50; border-radius: 2px; background: #29271e; box-shadow: 0 2px 0 #000; }
+.feature-transport button:hover { background: #4b4020; }
+.home-instruction, .screen-end { border-color: #464034; color: #ada38b; }
+.archive-screen-heading p { color: #c4bda9; }
+.file-group-heading { border-color: #554b35; }
+.file-group-heading span { color: #ada286; }
+.file-card, .external-list a { border-color: #655d4b; border-radius: 2px; background: #11110e; box-shadow: 0 3px 0 #000, inset 0 1px 0 #817760; }
+.file-card:hover, .file-card:focus-visible { box-shadow: 0 6px 0 #000, 0 0 15px rgba(242,207,85,.16); }
+.file-id { border-color: #bdb08a; border-radius: 0; background: rgba(8,8,7,.9); color: #f1e8c9; }
+.file-info small { border-color: #4d4636; color: #b9ae92; }
+.operator-card { border-color: #333029; border-radius: 4px; background: radial-gradient(circle at 50% 40%, #e1c25c, #8e712f 90%); color: #171209; box-shadow: 0 0 0 1px #9e8c61, inset 0 0 22px #2a200e; }
+.operator-mark span { color: #544015; }
+.operator-card-bottom { border-color: #674f1e; }
+.about-screen-copy p + p { color: #b5ab92; }
+.tools-panel { border-color: #605540; background: #14130e; }
+.tools-panel > div { color: #d5cbb2; }
+.external-list small { color: #b6ab92; }
+.utility-lcd { border-color: #24231e; border-radius: 3px; background: linear-gradient(155deg, #2c2819, #0d0e0c); color: #f1d765; box-shadow: 0 0 0 1px #777056, inset 0 0 18px #000, 0 4px 0 #050505; }
+.utility-lcd strong { text-shadow: 0 0 12px rgba(242,207,85,.45); }
+.lcd-signal { color: var(--amber); }
+.lcd-bottom { border-color: #65562f; color: #c4b474; }
+.directory-key.is-active .directory-key-num, .directory-key.is-active .directory-key-count { color: var(--amber); }
+.utility-meter { border-color: #4b4438; color: #b9ad8f; }
+.utility-meter i { border-color: #695c37; border-radius: 1px; background: #d5b647; box-shadow: 0 0 6px rgba(240,198,55,.4); }
+.utility-meter i:nth-child(n+10) { background: #2b2922; }
+.utility-meter small { color: #a99d7a; }
+.machine-bottom { border-color: #555044; }
+.machine-bottom-readout { border-color: #080808; border-radius: 2px; background: #0b0b09; box-shadow: inset 0 2px 8px #000, 0 1px 0 #585141; }
+.machine-bottom-readout span { color: #ab9d79; }
+.machine-transport button, .machine-transport a { border-color: #756c57; border-radius: 2px; background: linear-gradient(#38362e, #1b1b18); color: #e6dcc1; box-shadow: inset 0 1px 0 #8c8065, 0 3px 0 #050505; }
+.machine-transport a { border-color: #dfba4e; background: linear-gradient(#f1cf69, #ae852b); color: #15120b; }
+.machine-transport a:hover { color: #15120b; background: #f1cf69; }
+.machine-copyright { color: #a69b82; }
+.machine-page .project-dialog { border-color: #2b2a25; border-radius: 3px; background: #080908; box-shadow: 0 0 0 1px #817965, 0 35px 100px #000, inset 0 0 18px #000; }
+.machine-page .detail-topbar { border-color: #544a37; background: linear-gradient(#302e27, #171714); }
+.machine-page .detail-visual { background: #080806; }
+.machine-page .detail-copy { background: #15130f; }
+.machine-page .detail-bottom { border-color: #544a37; background: #242119; }
+
+@media (min-width: 1121px) {
+  .machine-page { padding: 0; }
+  .machine-shell { display: flex; flex-direction: column; height: 100vh; min-height: 680px; }
+  .machine-top { flex: none; min-height: 70px; }
+  .machine-main { flex: 1; min-height: 0; grid-template-columns: clamp(180px, 14vw, 220px) minmax(0, 1fr) clamp(205px, 16vw, 250px); gap: 10px; padding: 13px 14px; }
+  .machine-mode-rail, .machine-directory-rail { display: flex; flex-direction: column; }
+  .mode-key { min-height: clamp(76px, 10vh, 112px); }
+  .directory-key { min-height: clamp(52px, 7vh, 78px); }
+  .rail-power, .utility-meter { margin-top: auto; }
+  .machine-display { min-height: 0; }
+  .display-screen { flex: 1 1 0; height: 0; min-height: 0; overflow-y: auto; }
+  .machine-bottom { flex: none; min-height: 70px; }
+  .home-grid { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); min-height: calc(100% - 76px); gap: clamp(15px,2.2vw,40px); padding-top: 14px; padding-bottom: 14px; }
+  .home-feature-image { aspect-ratio: 1.5; }
+}
+
+@media (max-width: 1120px) {
+  .machine-shell { min-height: 0; }
+  .machine-mode-rail, .machine-directory-rail { border-radius: 2px; }
+  .machine-display { border-radius: 2px; }
+}
+
+@media (max-width: 540px) {
+  .machine-top { min-height: 57px; }
+  .machine-main { gap: 7px; padding: 8px 6px; }
+  .machine-mode-rail, .machine-directory-rail { padding: 8px; }
+  .rail-heading { margin-bottom: 8px; padding-bottom: 7px; }
+  .mode-keys, .directory-keys { gap: 5px; }
+  .mode-key { min-height: 52px; }
+  .directory-key { min-height: 51px; }
+}

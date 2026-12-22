@@ -1,6 +1,6 @@
 # Jermaine Tang — Portfolio
 
-A portfolio presented as a retro archive terminal. The interface has a recessed CRT display, four physical mode keys, five directory keys, an active LCD readout, and a small transport bar. The visual direction combines PSX horror, pixel type, scanlines, and dark olive hardware. Every button changes the view or opens a project.
+A portfolio presented as a retro archive terminal. The viewport-sized interface has a recessed CRT display, four physical mode keys, five directory keys, an active LCD readout, and a small transport bar. The visual direction combines PSX horror, pixel type, scanlines, black hardware, and yellow phosphor. The project archive scrolls inside the display. Every button changes the view or opens a project.
 
 The archive contains 18 project files across games, 3D work, motion, and art. Project views display their file path and include a direct return to the selected directory.
 

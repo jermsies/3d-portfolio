@@ -56,7 +56,7 @@ function DirectoryRail({ mode, directory, onSelect }) {
   const selected = directories.find(item => item.id === directory) || directories[0]
   return <aside className="machine-directory-rail" aria-label="Work directories">
     <div className="utility-lcd">
-      <div className="lcd-label">ACTIVE MODULE <span className="lcd-signal">●</span></div>
+      <div className="lcd-label">MEMORY BANK <span className="lcd-signal">●</span></div>
       <strong>{mode === 'work' ? selected.label : modes.find(item => item.id === mode)?.label}</strong>
       <div className="lcd-bottom"><span>SYS/JT-01</span><span>{mode === 'work' ? selected.items.length : allWork.length} FILES</span></div>
     </div>
@@ -76,7 +76,7 @@ function HomeScreen({ featuredIndex, onFeatureChange }) {
     <div className="screen-topline"><span>BOOT COMPLETE / PERSONAL ARCHIVE</span><span className="screen-live"><i /> SYSTEM READY</span></div>
     <div className="home-grid">
       <div className="home-copy">
-        <span className="screen-overline">OPERATOR PROFILE / 001</span>
+        <span className="screen-overline">IDENTITY RECORD / 001</span>
         <h1>JERMAINE<br />TANG<span>.</span></h1>
         <p>{site.intro}</p>
         <a className="screen-primary" href="#work">ACCESS THE ARCHIVE <Arrow /></a>
@@ -115,7 +115,7 @@ function ArchiveScreen({ directory }) {
 
 function AboutScreen() {
   return <div className="screen-about">
-    <div className="screen-topline"><span>A:\SYSTEM\OPERATOR</span><span>PERSONNEL FILE / 001</span></div>
+    <div className="screen-topline"><span>A:\SYSTEM\IDENTITY</span><span>SUBJECT FILE / 001</span></div>
     <div className="about-screen-grid"><div className="operator-card"><div className="operator-mark">JT<span>_</span></div><div className="operator-card-bottom"><span>IDENTITY VERIFIED</span><span>01 / HUMAN</span></div></div><div className="about-screen-copy"><span className="screen-overline">SUBJECT / JERMAINE TANG</span><h1>HELLO,<br />I'M JERMAINE<span>.</span></h1><p>I’m a game artist, illustrator and 2D &amp; 3D animator interested in characters, worlds and visual storytelling. My work moves between solo games, digital painting, 3D scenes and collaborative films.</p><p>I like playful ideas with an uneasy edge — the kind that leave a little afterimage.</p></div></div>
     <div className="tools-panel"><span>KNOWN TOOLS / FORMATS</span><div>UNITY <b>/</b> MAYA <b>/</b> BLENDER <b>/</b> UNREAL ENGINE <b>/</b> PHOTOSHOP <b>/</b> AFTER EFFECTS <b>/</b> PROCREATE</div></div>
   </div>
@@ -161,18 +161,18 @@ export default function App() {
 
   return <div className="machine-page">
     <div className="machine-shell">
-      <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / PERSONAL ARCHIVE TERMINAL</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
+      <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
       <div className="machine-main">
         <ModeRail mode={route.mode} />
         <main className="machine-display" aria-label="Portfolio display">
           <div className="display-bezel"><Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
-          <div className="display-screen" ref={screenRef} key="primary-display">
+          <div className="display-screen" ref={screenRef} key="primary-display" tabIndex={0} aria-label="Primary display content">
             {route.mode === 'home' && <HomeScreen featuredIndex={featuredIndex} onFeatureChange={setFeaturedIndex} />}
             {route.mode === 'work' && <ArchiveScreen directory={directory} />}
             {route.mode === 'about' && <AboutScreen />}
             {route.mode === 'elsewhere' && <ElsewhereScreen />}
           </div>
-          <div className="display-lip"><span><i /> DISPLAY ACTIVE</span><span>NO SIGNAL LOSS</span></div>
+          <div className="display-lip"><span><i /> DISPLAY ACTIVE</span><span>{route.mode === 'work' ? 'SCROLL TO EXPLORE ↓' : 'NO SIGNAL LOSS'}</span></div>
         </main>
         <DirectoryRail mode={route.mode} directory={directory} onSelect={openDirectory} />
       </div>
