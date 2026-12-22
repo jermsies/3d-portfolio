@@ -68,18 +68,45 @@ function Gallery({ frames, title }) {
 
 function EmbeddedMedia({ project, media }) {
   const [started, setStarted] = useState(false)
+  const [gameScale, setGameScale] = useState(0)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const gameRef = useRef(null)
+  const viewportRef = useRef(null)
   const youtubeId = media.youtubeId || (project.url.includes('youtube.com/watch') ? new URL(project.url).searchParams.get('v') : null)
+
+  useEffect(() => {
+    if (!media.playUrl || !started) return
+    const viewport = viewportRef.current
+    const game = gameRef.current
+    const observer = new ResizeObserver(() => setGameScale(viewport.clientWidth / 962))
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === game)
+    observer.observe(viewport)
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('fullscreenchange', syncFullscreen)
+      if (document.fullscreenElement === game) document.exitFullscreen().catch(() => {})
+    }
+  }, [media.playUrl, started])
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement === gameRef.current) document.exitFullscreen().catch(() => {})
+    else gameRef.current?.requestFullscreen().catch(() => {})
+  }
 
   if (youtubeId) return <div className="detail-player">
     <iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`} title={`Watch ${project.title}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
   </div>
 
-  if (media.playUrl) return <div className="detail-player game-player">
-    {started ? <iframe src={media.playUrl} title={`Play ${project.title}`} allow="autoplay; fullscreen; gamepad" allowFullScreen /> :
-      <button className="play-game-poster" type="button" onClick={() => setStarted(true)}>
-        <img src={assetUrl(project.image)} alt="" />
-        <span><span className="play-symbol">▶</span> PLAY IN THIS SITE <small>KEYBOARD RECOMMENDED</small></span>
-      </button>}
+  if (media.playUrl) return <div className="detail-player game-player" ref={gameRef}>
+    <div className="game-viewport" ref={viewportRef}>
+      {started ? <iframe src={media.playUrl} title={`Play ${project.title}`} allow="autoplay; fullscreen; gamepad" allowFullScreen style={{ transform: `scale(${gameScale})`, opacity: gameScale ? 1 : 0 }} /> :
+        <button className="play-game-poster" type="button" onClick={() => setStarted(true)}>
+          <img src={assetUrl(project.image)} alt="" />
+          <span><span className="play-symbol">▶</span> PLAY IN THIS SITE <small>KEYBOARD RECOMMENDED</small></span>
+        </button>}
+    </div>
+    {started && <div className="game-controls"><span>960 × 540 / NATIVE FRAME · CLICK GAME TO FOCUS</span><button type="button" onClick={toggleFullscreen}>{isFullscreen ? '↙ EXIT FULLSCREEN' : '↗ EXPAND GAME'}</button></div>}
   </div>
 
   return null

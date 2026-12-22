@@ -328,7 +328,7 @@
   --machine-line: #494844;
   background:
     radial-gradient(circle at 50% -20%, rgba(151, 123, 37, .12), transparent 45%),
-    repeating-linear-gradient(90deg, rgba(255, 220, 115, .025) 0 1px, transparent 1px 48px),
+    radial-gradient(circle, rgba(242, 207, 85, .28) 1.2px, transparent 1.5px) 0 0 / 18px 18px,
     #050505;
 }
 .machine-shell {
@@ -389,24 +389,48 @@
 .rail-power strong { color: #e6ddc4; }
 .rail-power small { color: #b7a75f; }
 .rail-vent { border-color: #070707; background: repeating-linear-gradient(0deg, #0d0d0b 0 3px, #37352f 3px 5px); box-shadow: inset 0 3px 6px #000, 0 1px 0 #555044; }
-.machine-display { border-color: #181917; border-radius: 4px; background: #020302; box-shadow: 0 0 0 1px #70695a, 0 5px 0 #050505, inset 0 0 0 2px #000, inset 0 0 25px #000; }
+.machine-display { position: relative; border-color: #181917; border-radius: 4px; background: #020302; box-shadow: 0 0 0 1px #70695a, 0 5px 0 #050505, inset 0 0 0 2px #000, inset 0 0 25px #000; }
 .display-bezel { border-color: #030303; background: linear-gradient(#373630, #1d1d1b); color: #d4c9a6; }
 .display-resolution { color: #8e866c; }
 .display-screen {
+  padding-right: 20px;
   background:
     repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px),
     radial-gradient(ellipse at 50% 15%, #1e1c15, #0b0c0b 60%, #050505);
   color: #ede7d2;
-  scrollbar-color: #8b793f #10100d;
+  scrollbar-width: none;
 }
-.display-screen::-webkit-scrollbar-track { background: #0b0b0a; }
-.display-screen::-webkit-scrollbar-thumb { background: #8b793f; }
+.display-screen::-webkit-scrollbar { display: none; }
 .display-screen:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.display-scroll-rail { position: absolute; z-index: 2; top: 37px; right: 0; bottom: 32px; display: flex; flex-direction: column; width: 20px; border-left: 1px solid #4b4330; background: linear-gradient(90deg, #181611, #090a08); box-shadow: inset 2px 0 4px #000; }
+.display-scroll-rail > button { flex: none; width: 19px; height: 21px; padding: 0; border: 0; border-bottom: 1px solid #4b4330; background: #292419; color: var(--amber); font-size: 9px; }
+.display-scroll-rail > button:last-child { border-top: 1px solid #4b4330; border-bottom: 0; }
+.display-scroll-rail > button:hover:not(:disabled) { background: var(--amber); color: #11100b; }
+.display-scroll-rail > button:disabled { color: #6d6348; cursor: default; }
+.display-scroll-track { position: relative; flex: 1; min-height: 0; margin: 3px 4px; overflow: hidden; border: 1px solid #4c4229; background: repeating-linear-gradient(0deg, #1a1812 0 7px, #302a1b 7px 8px); cursor: ns-resize; touch-action: none; }
+.display-scroll-track:focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; }
+.display-scroll-thumb { position: absolute; top: 0; left: 0; display: block; width: 100%; min-height: 28px; border: 1px solid #ffe48a; background: repeating-linear-gradient(0deg, #a98525 0 3px, #f2cf55 3px 6px); box-shadow: 0 0 7px rgba(242,207,85,.4); pointer-events: none; }
+.display-scroll-rail.is-idle .display-scroll-thumb { border-color: #5e5438; background: #4d4228; box-shadow: none; }
 .display-lip { border-color: #514b3e; background: linear-gradient(#2c2b26, #1a1a18); color: #b8ae92; }
 .screen-topline { border-color: #484238; color: #c1b596; }
 .screen-live { color: var(--amber); }
+.screen-home { position: relative; background: radial-gradient(ellipse at 72% 45%, rgba(142, 35, 24, .13), transparent 46%); }
+.screen-home .screen-live i, .screen-home .home-feature-head i { background: #c84531; box-shadow: 0 0 9px rgba(200, 69, 49, .65); }
+.screen-home .home-feature-image::after { position: absolute; inset: 8px; border: 1px solid rgba(242, 207, 85, .13); content: ''; pointer-events: none; }
+.home-copy h1 { font-size: clamp(56px, 5vw, 76px); text-shadow: 3px 0 rgba(166, 38, 29, .3), -2px 0 rgba(58, 142, 163, .26); }
+.home-copy p { margin-top: 14px; }
+.home-copy .screen-primary { margin-top: 14px; }
 .home-copy p, .about-screen-copy p, .screen-elsewhere > p { color: #d1cbb8; }
 .home-index { color: #a9a088; }
+.home-transmissions { margin-top: 16px; }
+.home-transmissions-head { display: flex; justify-content: space-between; gap: 8px; padding: 0 0 8px; border-bottom: 1px solid #554b32; color: var(--amber); font-size: 8px; font-weight: 600; letter-spacing: .11em; }
+.home-transmissions-head span:last-child { color: #9f9068; }
+.home-transmission-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+.home-transmission-grid button { display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 4px; min-width: 0; min-height: 46px; padding: 7px 8px; border: 1px solid #5b5140; background: linear-gradient(#25221a, #12120f); color: #e5dcc3; text-align: left; box-shadow: inset 0 1px 0 #6c6049, 0 2px 0 #000; }
+.home-transmission-grid button:hover, .home-transmission-grid button:focus-visible { border-color: var(--amber); }
+.home-transmission-grid button.is-active { border-color: var(--amber); background: #2b2517; color: var(--amber); box-shadow: inset 0 2px 5px #000; }
+.home-transmission-grid button span { width: 100%; overflow: hidden; color: #ab9a75; font-size: 7px; font-weight: 600; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.home-transmission-grid button strong { font-family: var(--pixel); font-size: 14px; line-height: 1; }
 .screen-primary { border-color: #f1cf5f; background: linear-gradient(#f6d66f, #c39c38); color: #11100c; box-shadow: 0 4px 0 #66511f, inset 0 1px 0 #fff2ac; }
 .screen-primary:hover { box-shadow: 0 2px 0 #66511f, inset 0 1px 0 #fff2ac; }
 .home-feature { border-color: #75694d; border-radius: 2px; background: #171612; box-shadow: 0 0 0 5px #070707, inset 0 1px 0 #a79a78; }
@@ -457,9 +481,18 @@
 .gallery-loading { position: absolute; top: 11px; right: 11px; padding: 7px 9px; border: 1px solid var(--amber); background: #0b0b09; color: var(--amber); font-size: 9px; font-weight: 600; letter-spacing: .08em; }
 .machine-page .gallery-buttons button:hover, .machine-page .detail-topbar button:hover { border-color: var(--amber); color: var(--amber); }
 .machine-page .gallery-progress button.is-active, .machine-page .detail-rule { background: var(--amber); }
+.machine-page .game-player { aspect-ratio: auto; overflow: visible; border-color: #5a503b; background: #050504; }
+.game-viewport { position: relative; width: 100%; aspect-ratio: 962 / 540; overflow: clip; background: #050504; }
+.machine-page .game-viewport iframe { position: absolute; top: 0; left: 0; width: 962px; height: 603px; max-width: none; max-height: none; border: 0; transform-origin: top left; }
+.game-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 43px; padding: 4px 9px; border-top: 1px solid #5a503b; background: #17150f; color: #bbae85; font-size: 9px; font-weight: 600; letter-spacing: .06em; }
+.game-controls button { min-height: 31px; padding: 5px 10px; border: 1px solid var(--amber); background: #2b2413; color: var(--amber); font-size: 9px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+.game-controls button:hover { background: var(--amber); color: #11100b; }
+.machine-page .game-player:fullscreen { display: grid; grid-template-rows: minmax(0, 1fr) auto; width: 100vw; height: 100dvh; padding: 0; border: 0; background: #000; }
+.game-player:fullscreen .game-viewport { align-self: center; justify-self: center; width: min(100vw, calc((100dvh - 44px) * 1.78148)); max-height: calc(100dvh - 44px); }
+.game-player:fullscreen .game-controls { width: 100%; }
 
 @media (min-width: 1121px) {
-  .machine-page { --machine-gutter: clamp(14px, 1.7vw, 26px); padding: var(--machine-gutter); }
+  .machine-page { --machine-gutter: clamp(18px, 2.15vw, 34px); padding: var(--machine-gutter); }
   .machine-shell { display: flex; flex-direction: column; width: min(100%, 1600px); height: calc(100vh - 2 * var(--machine-gutter)); min-height: 650px; border-radius: 8px; }
   .machine-shell::before { border-radius: 6px; }
   .machine-top { flex: none; min-height: 70px; }
@@ -479,6 +512,8 @@
   .machine-shell { min-height: 0; }
   .machine-mode-rail, .machine-directory-rail { border-radius: 2px; }
   .machine-display { border-radius: 2px; }
+  .display-screen { padding-right: 0; }
+  .display-scroll-rail { display: none; }
 }
 
 @media (max-width: 540px) {
@@ -491,4 +526,7 @@
   .mode-keys, .directory-keys { gap: 5px; }
   .mode-key { min-height: 52px; }
   .directory-key { min-height: 51px; }
+  .home-copy h1 { font-size: clamp(45px, 12vw, 62px); }
+  .home-transmission-grid button { min-height: 56px; }
+  .game-controls { flex-wrap: wrap; padding: 7px; font-size: 8px; }
 }
