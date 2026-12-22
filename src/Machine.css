@@ -375,6 +375,16 @@
 .mode-key-number, .directory-key-num, .directory-key-count { color: #aaa28d; }
 .mode-key-led { background: #4f4d43; }
 .mode-key.is-active .mode-key-led { background: var(--amber); box-shadow: 0 0 9px var(--amber); }
+.crt-toggle { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 51px; margin-top: 17px; padding: 8px 9px; border: 1px solid #6b5b38; border-radius: 2px; background: linear-gradient(#27251f, #11110f); color: #ead59e; text-align: left; box-shadow: inset 0 1px #74664a, 0 3px #050505; }
+.crt-toggle:hover:not(:disabled), .crt-toggle:focus-visible { border-color: var(--amber); }
+.crt-toggle > span { display: grid; gap: 3px; margin-right: auto; }
+.crt-toggle small { color: #a99b78; font-size: 7px; font-weight: 600; letter-spacing: .08em; }
+.crt-toggle strong { font-family: var(--pixel); font-size: 15px; line-height: 1; }
+.crt-toggle i { display: block; flex: none; width: 19px; height: 10px; border: 1px solid #84714a; border-radius: 10px; background: #080807; box-shadow: inset 0 1px 3px #000; }
+.crt-toggle i::after { display: block; width: 6px; height: 6px; margin: 1px; border-radius: 50%; background: #817b6e; content: ''; transition: transform .15s, background .15s; }
+.crt-toggle[aria-pressed="true"] i::after { transform: translateX(9px); background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+.crt-toggle b { min-width: 20px; color: var(--amber); font-size: 8px; text-align: right; }
+.crt-toggle:disabled { cursor: default; opacity: .65; }
 .rail-power { border-color: #48443b; }
 .power-ring { border-color: #080808; background: radial-gradient(circle at 35% 30%, #6d685b, #20201b 60%, #080808); box-shadow: 0 2px 0 #625d50, inset 0 0 6px #000; }
 .power-ring span { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
@@ -382,6 +392,8 @@
 .rail-power small { color: #b7a75f; }
 .rail-vent { border-color: #070707; background: repeating-linear-gradient(0deg, #0d0d0b 0 3px, #37352f 3px 5px); box-shadow: inset 0 3px 6px #000, 0 1px 0 #555044; }
 .machine-display { position: relative; border-color: #181917; border-radius: 4px; background: #020302; box-shadow: 0 0 0 1px #70695a, 0 5px 0 #050505, inset 0 0 0 2px #000, inset 0 0 25px #000; }
+.display-content-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
+.crt-screen-layer { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .display-bezel { border-color: #030303; background: linear-gradient(#373630, #1d1d1b); color: #d4c9a6; }
 .display-resolution { color: #8e866c; }
 .display-screen {
@@ -505,7 +517,8 @@
   .directory-key { min-height: clamp(52px, 7vh, 78px); }
   .rail-power, .utility-meter { margin-top: auto; }
   .machine-display { min-height: 0; }
-  .display-screen { flex: 1 1 0; height: 0; min-height: 0; overflow-y: auto; }
+  .display-content-wrap { flex: 1 1 0; }
+  .display-screen { height: 100%; min-height: 0; overflow-y: auto; }
   .machine-bottom { flex: none; min-height: 70px; }
   .home-grid { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); min-height: calc(100% - 76px); gap: clamp(15px,2.2vw,40px); padding-top: 14px; padding-bottom: 14px; }
   .home-feature-image { aspect-ratio: 1.5; }
@@ -517,6 +530,14 @@
   .machine-display { border-radius: 2px; }
   .display-screen { padding-right: 0; }
   .machine-display > .display-scroll-rail { display: none; }
+  .display-content-wrap { flex: 0 0 auto; }
+  .crt-toggle { width: min(170px, 100%); margin: 0; }
+}
+
+@media (min-width: 721px) and (max-width: 1120px) {
+  .display-content-wrap { flex: 0 0 clamp(520px, 65vh, 720px); height: clamp(520px, 65vh, 720px); }
+  .display-screen { height: 100%; min-height: 0; overflow-y: auto; padding-right: 20px; }
+  .machine-display > .display-scroll-rail { display: flex; }
 }
 
 @media (max-width: 540px) {

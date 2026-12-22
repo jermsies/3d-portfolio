@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { animations, assetUrl, games, illustrations, site, threeD } from './content'
 import ProjectDetail from './ProjectDetail'
 import ScrollRail from './ScrollRail'
+import CRTScreen from './CRTScreen'
 import './App.css'
 import './Machine.css'
 
@@ -40,7 +41,7 @@ function Screw() {
   return <span className="machine-screw" aria-hidden="true" />
 }
 
-function ModeRail({ mode }) {
+function ModeRail({ mode, crtEnabled, crtAvailable, onToggleCrt }) {
   return <aside className="machine-mode-rail" aria-label="Machine modes">
     <div className="rail-heading"><span>MODE SELECT</span><span>01—04</span></div>
     <div className="mode-keys">
@@ -48,6 +49,9 @@ function ModeRail({ mode }) {
         <span className="mode-key-number">{item.number}</span><span className="mode-key-glyph" aria-hidden="true">{item.glyph}</span><span className="mode-key-name">{item.label}</span><span className="mode-key-led" aria-hidden="true" />
       </a>)}
     </div>
+    <button type="button" className="crt-toggle" aria-label="Toggle CRT display effect" aria-pressed={crtEnabled && crtAvailable} disabled={!crtAvailable} onClick={onToggleCrt}>
+      <span><small>DISPLAY PROCESSOR</small><strong>CRT FILTER</strong></span><i aria-hidden="true" /><b>{crtAvailable ? (crtEnabled ? 'ON' : 'OFF') : 'WIDE SCREEN'}</b>
+    </button>
     <div className="rail-power" aria-hidden="true"><div className="power-ring"><span /></div><div><strong>MAIN POWER</strong><small>ONLINE / 01</small></div></div>
     <div className="rail-vent" aria-hidden="true" />
   </aside>
@@ -143,6 +147,8 @@ export default function App() {
   const [route, setRoute] = useState(readRoute)
   const [directory, setDirectory] = useState(() => readRoute().directory || 'all')
   const [featuredIndex, setFeaturedIndex] = useState(0)
+  const [crtEnabled, setCrtEnabled] = useState(() => window.localStorage.getItem('portfolio-crt-fx') !== 'off')
+  const [crtAvailable, setCrtAvailable] = useState(() => window.matchMedia('(min-width: 721px)').matches)
   const lastArchiveHash = useRef(window.location.hash.startsWith('#work') ? window.location.hash : '#work')
   const screenRef = useRef(null)
 
@@ -156,6 +162,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   useEffect(() => { if (screenRef.current) screenRef.current.scrollTop = 0 }, [route.mode, directory])
+  useEffect(() => { window.localStorage.setItem('portfolio-crt-fx', crtEnabled ? 'on' : 'off') }, [crtEnabled])
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 721px)')
+    const update = () => setCrtAvailable(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
 
   const openDirectory = (id) => { window.location.hash = id === 'all' ? 'work' : `work/${id}` }
   const cycleMode = (delta) => {
@@ -173,14 +186,17 @@ export default function App() {
     <div className="machine-shell">
       <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
       <div className="machine-main">
-        <ModeRail mode={route.mode} />
+        <ModeRail mode={route.mode} crtEnabled={crtEnabled} crtAvailable={crtAvailable} onToggleCrt={() => setCrtEnabled(value => !value)} />
         <main className="machine-display" aria-label="Portfolio display">
           <div className="display-bezel"><Screw /><span>PRIMARY DISPLAY / CRT—01</span><span className="display-resolution">640 × 480 / SIMULATED</span><Screw /></div>
-          <div className="display-screen" id="primary-display-content" ref={screenRef} key="primary-display" tabIndex={0} aria-label="Primary display content">
-            {route.mode === 'home' && <HomeScreen featuredIndex={featuredIndex} onFeatureChange={setFeaturedIndex} />}
-            {route.mode === 'work' && <ArchiveScreen directory={directory} />}
-            {route.mode === 'about' && <AboutScreen />}
-            {route.mode === 'elsewhere' && <ElsewhereScreen />}
+          <div className="display-content-wrap">
+            <div className="display-screen" id="primary-display-content" ref={screenRef} key="primary-display" tabIndex={0} aria-label="Primary display content">
+              {route.mode === 'home' && <HomeScreen featuredIndex={featuredIndex} onFeatureChange={setFeaturedIndex} />}
+              {route.mode === 'work' && <ArchiveScreen directory={directory} />}
+              {route.mode === 'about' && <AboutScreen />}
+              {route.mode === 'elsewhere' && <ElsewhereScreen />}
+            </div>
+            {crtEnabled && crtAvailable && !project && <CRTScreen targetRef={screenRef} contentKey={`${route.mode}-${directory}-${featuredIndex}`} />}
           </div>
           <ScrollRail scrollRef={screenRef} contentKey={`${route.mode}-${directory}`} controlsId="primary-display-content" label="Display" />
           <div className="display-lip"><span><i /> DISPLAY ACTIVE</span><span>{route.mode === 'work' ? 'SCROLL TO EXPLORE ↓' : 'NO SIGNAL LOSS'}</span></div>
