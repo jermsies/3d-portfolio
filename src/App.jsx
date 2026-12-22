@@ -150,6 +150,7 @@ export default function App() {
   const [crtEnabled, setCrtEnabled] = useState(() => window.localStorage.getItem('portfolio-crt-fx') !== 'off')
   const [crtAvailable, setCrtAvailable] = useState(() => window.matchMedia('(min-width: 721px)').matches)
   const lastArchiveHash = useRef(window.location.hash.startsWith('#work') ? window.location.hash : '#work')
+  const pageRef = useRef(null)
   const screenRef = useRef(null)
 
   useEffect(() => {
@@ -182,7 +183,7 @@ export default function App() {
   const projectDirectory = project ? directories.slice(1).find(item => item.items.includes(project))?.path || 'WORK' : 'WORK'
   const currentDirectory = directories.find(item => item.id === directory) || directories[0]
 
-  return <div className="machine-page">
+  return <div className="machine-page" ref={pageRef}>
     <div className="machine-shell">
       <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>
       <div className="machine-main">
@@ -196,7 +197,6 @@ export default function App() {
               {route.mode === 'about' && <AboutScreen />}
               {route.mode === 'elsewhere' && <ElsewhereScreen />}
             </div>
-            {crtEnabled && crtAvailable && !project && <CRTScreen targetRef={screenRef} contentKey={`${route.mode}-${directory}-${featuredIndex}`} />}
           </div>
           <ScrollRail scrollRef={screenRef} contentKey={`${route.mode}-${directory}`} controlsId="primary-display-content" label="Display" />
           <div className="display-lip"><span><i /> DISPLAY ACTIVE</span><span>{route.mode === 'work' ? 'SCROLL TO EXPLORE ↓' : 'NO SIGNAL LOSS'}</span></div>
@@ -205,6 +205,7 @@ export default function App() {
       </div>
       <footer className="machine-bottom"><div className="machine-bottom-readout"><span>PORTFOLIO SYSTEM</span><strong>{route.mode === 'work' ? `A:\\WORK\\${currentDirectory.path}` : `A:\\SYSTEM\\${route.mode.toUpperCase()}`}</strong></div><div className="machine-transport"><button type="button" onClick={() => cycleMode(-1)}>◀ PREV MODE</button><button type="button" onClick={() => cycleMode(1)}>NEXT MODE ▶</button><a href="#work">OPEN ARCHIVE <Arrow /></a></div><span className="machine-copyright">© {new Date().getFullYear()} JT</span></footer>
     </div>
-    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} />}
+    {crtEnabled && crtAvailable && !project && <CRTScreen targetRef={pageRef} contentKey={`${route.mode}-${directory}-${featuredIndex}`} />}
+    {project && <ProjectDetail key={project.id} project={project} directory={projectDirectory} index={index} total={allWork.length} previousId={allWork[(index - 1 + allWork.length) % allWork.length].id} nextId={allWork[(index + 1) % allWork.length].id} onDismiss={dismiss} crtEnabled={crtEnabled && crtAvailable} />}
   </div>
 }

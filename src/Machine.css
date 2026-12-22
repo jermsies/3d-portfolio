@@ -393,7 +393,8 @@
 .rail-vent { border-color: #070707; background: repeating-linear-gradient(0deg, #0d0d0b 0 3px, #37352f 3px 5px); box-shadow: inset 0 3px 6px #000, 0 1px 0 #555044; }
 .machine-display { position: relative; border-color: #181917; border-radius: 4px; background: #020302; box-shadow: 0 0 0 1px #70695a, 0 5px 0 #050505, inset 0 0 0 2px #000, inset 0 0 25px #000; }
 .display-content-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
-.crt-screen-layer { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.crt-screen-layer { position: fixed; z-index: 20; inset: 0; display: block; width: 100vw; height: 100vh; opacity: 0; pointer-events: none; }
+.project-dialog .crt-screen-local { position: absolute; z-index: 20; inset: 0; width: 100%; height: 100%; }
 .display-bezel { border-color: #030303; background: linear-gradient(#373630, #1d1d1b); color: #d4c9a6; }
 .display-resolution { color: #8e866c; }
 .display-screen {
@@ -485,6 +486,7 @@
 .machine-page .detail-copy { background: #15130f; }
 .machine-page .detail-bottom { border-color: #544a37; background: #242119; }
 .machine-page .project-dialog[open] { display: flex; flex-direction: column; height: calc(100dvh - 48px); max-height: calc(100dvh - 48px); overflow: hidden; }
+.detail-panel { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
 .machine-page .detail-topbar { position: relative; flex: none; }
 .detail-body-frame { display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; }
 .detail-scroll-content { flex: 1 1 auto; min-width: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }

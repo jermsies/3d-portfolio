@@ -22,7 +22,7 @@ float grainAt(vec2 pixel) { return fract(sin(dot(pixel, vec2(12.9898, 78.233))) 
 
 void main() {
   vec2 centered = v_uv * 2.0 - 1.0;
-  vec2 uv = v_uv + centered * dot(centered, centered) * .00216;
+  vec2 uv = v_uv + centered * dot(centered, centered) * .0036;
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
     gl_FragColor = vec4(0.0);
     return;
@@ -35,9 +35,9 @@ void main() {
   }
 
   vec2 px = 1.0 / u_source;
-  vec3 split = vec3(sourceAt(uv + vec2(px.x * .272, 0.0)).r,
+  vec3 split = vec3(sourceAt(uv + vec2(px.x * .255, 0.0)).r,
                     base.g,
-                    sourceAt(uv - vec2(px.x * .272, 0.0)).b);
+                    sourceAt(uv - vec2(px.x * .255, 0.0)).b);
   vec3 blur = vec3(0.0);
   blur += sourceAt(uv + px * vec2( 2.0, 0.0)).rgb;
   blur += sourceAt(uv + px * vec2(-2.0, 0.0)).rgb;
@@ -49,12 +49,12 @@ void main() {
   blur += sourceAt(uv + px * vec2(-3.0,-2.0)).rgb;
   blur *= .125;
 
-  vec3 color = split + max(blur - vec3(.33), vec3(0.0)) * .1375;
+  vec3 color = split + max(blur - vec3(.33), vec3(0.0)) * .55;
   float cell = max(1.0, 1.7 * u_dpr);
   float triad = mod(floor(gl_FragCoord.x / cell), 3.0);
   vec3 phosphor = triad < 1.0 ? vec3(1.0,.48,.48) :
                   (triad < 2.0 ? vec3(.48,1.0,.48) : vec3(.48,.48,1.0));
-  color *= mix(vec3(1.0), phosphor * 1.22, .64);
+  color *= mix(vec3(1.0), phosphor * 1.22, .10);
   float line = mod(floor(gl_FragCoord.y / max(1.0, 2.1 * u_dpr)), 2.0);
   color *= mix(1.0, .82, line);
   color = pow(max(color * (1.0 - .14 * dot(centered, centered)) - vec3(.006), vec3(0.0)), vec3(1.03));
@@ -63,7 +63,7 @@ void main() {
   float grainFrame = floor(u_time * 18.0);
   vec2 grainPixel = floor(gl_FragCoord.xy / max(1.0, u_dpr));
   float grain = grainAt(grainPixel + vec2(grainFrame * 37.0, grainFrame * 17.0));
-  color = max(color + vec3(grain * .22 * .08 * (.20 + .80 * smoothstep(.015, .35, luminance))), vec3(0.0));
+  color = max(color + vec3(grain * .08 * (.20 + .80 * smoothstep(.015, .35, luminance))), vec3(0.0));
   gl_FragColor = vec4(color, base.a);
 }`
 
@@ -75,12 +75,11 @@ function compile(gl, type, source) {
   return shader
 }
 
-function clearMedia(canvas, target) {
+function clearMedia(canvas, target, bounds, mediaSelector) {
   const context = canvas.getContext('2d')
-  const bounds = target.getBoundingClientRect()
   const scaleX = canvas.width / bounds.width
   const scaleY = canvas.height / bounds.height
-  target.querySelectorAll('.home-feature, .file-card').forEach(media => {
+  target.querySelectorAll(mediaSelector).forEach(media => {
     const rect = media.getBoundingClientRect()
     const left = Math.max(bounds.left, rect.left)
     const top = Math.max(bounds.top, rect.top)
@@ -95,7 +94,7 @@ function clearMedia(canvas, target) {
   })
 }
 
-export default function CRTScreen({ targetRef, contentKey }) {
+export default function CRTScreen({ targetRef, contentKey, local = false, mediaSelector = '.home-feature-image img, .file-thumb img' }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -150,8 +149,9 @@ export default function CRTScreen({ targetRef, contentKey }) {
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const width = Math.max(1, Math.round(target.clientWidth * dpr))
-      const height = Math.max(1, Math.round(target.clientHeight * dpr))
+      const rect = local ? target.getBoundingClientRect() : null
+      const width = Math.max(1, Math.round((rect?.width || window.innerWidth) * dpr))
+      const height = Math.max(1, Math.round((rect?.height || window.innerHeight) * dpr))
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width
         canvas.height = height
@@ -183,21 +183,25 @@ export default function CRTScreen({ targetRef, contentKey }) {
       dirty = false
       capturing = true
       try {
+        const rect = local ? target.getBoundingClientRect() : null
+        const bounds = rect || { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight, width: window.innerWidth, height: window.innerHeight }
         const captured = await html2canvas(target, {
-          backgroundColor: null,
-          scale: Math.min(1, 640 / target.clientWidth),
-          width: target.clientWidth,
-          height: target.clientHeight,
+          backgroundColor: '#050505',
+          scale: Math.min(1, 1280 / bounds.width),
+          width: bounds.width,
+          height: bounds.height,
+          x: window.scrollX,
+          y: window.scrollY,
           imageTimeout: 0,
           logging: false,
-          ignoreElements: element => element.matches?.('.home-feature-image img, .file-thumb img'),
+          ignoreElements: element => element.matches?.('.crt-screen-layer, .home-feature-image img, .file-thumb img, .detail-visual img, .detail-visual iframe'),
         })
         if (disposed) return
         const source = document.createElement('canvas')
         source.width = captured.width
         source.height = captured.height
         source.getContext('2d', { alpha: true }).drawImage(captured, 0, 0)
-        clearMedia(source, target)
+        clearMedia(source, target, bounds, mediaSelector)
         gl.activeTexture(gl.TEXTURE0)
         gl.bindTexture(gl.TEXTURE_2D, texture)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
@@ -219,11 +223,15 @@ export default function CRTScreen({ targetRef, contentKey }) {
       if (!timer && !capturing) timer = window.setTimeout(capture, 80)
     }
 
-    const observer = new MutationObserver(queueCapture)
+    const observer = new MutationObserver(records => {
+      if (records.some(record => record.target !== canvas && !canvas.contains(record.target))) queueCapture()
+    })
     observer.observe(target, { childList: true, characterData: true, attributes: true, subtree: true })
     const resizeObserver = new ResizeObserver(() => { resize(); queueCapture() })
     resizeObserver.observe(target)
-    target.addEventListener('scroll', queueCapture, { passive: true })
+    window.addEventListener('resize', queueCapture)
+    window.addEventListener('scroll', queueCapture, { passive: true })
+    target.addEventListener('scroll', queueCapture, true)
     target.addEventListener('pointerover', queueCapture)
     target.addEventListener('pointerout', queueCapture)
     target.addEventListener('focusin', queueCapture)
@@ -239,7 +247,9 @@ export default function CRTScreen({ targetRef, contentKey }) {
       cancelAnimationFrame(animationFrame)
       observer.disconnect()
       resizeObserver.disconnect()
-      target.removeEventListener('scroll', queueCapture)
+      window.removeEventListener('resize', queueCapture)
+      window.removeEventListener('scroll', queueCapture)
+      target.removeEventListener('scroll', queueCapture, true)
       target.removeEventListener('pointerover', queueCapture)
       target.removeEventListener('pointerout', queueCapture)
       target.removeEventListener('focusin', queueCapture)
@@ -248,7 +258,7 @@ export default function CRTScreen({ targetRef, contentKey }) {
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
     }
-  }, [targetRef, contentKey])
+  }, [targetRef, contentKey, local, mediaSelector])
 
-  return <canvas ref={canvasRef} className="crt-screen-layer" aria-hidden="true" />
+  return <canvas ref={canvasRef} className={`crt-screen-layer${local ? ' crt-screen-local' : ''}`} aria-hidden="true" />
 }
