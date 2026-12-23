@@ -291,9 +291,23 @@ export default function CRTMachine({ route, directory, directories, allWork, fea
       drawFrame(sourceCtx, homeCtx, state, reducedMotion ? 0 : time)
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texture)
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source)
-      gl.uniform1f(uniforms.on, state.enabled ? 1 : 0)
+      // Draw the source clean first. The CRT pass is clipped to the inset display;
+      // casing, controls, and the surrounding page never enter the shader.
+      gl.uniform1f(uniforms.on, 0)
       gl.uniform1f(uniforms.time, reducedMotion ? 0 : time * .001)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      if (state.enabled) {
+        gl.enable(gl.SCISSOR_TEST)
+        gl.scissor(
+          Math.round(VIEW.x / W * canvas.width),
+          Math.round((H - VIEW.y - VIEW.h) / H * canvas.height),
+          Math.round(VIEW.w / W * canvas.width),
+          Math.round(VIEW.h / H * canvas.height),
+        )
+        gl.uniform1f(uniforms.on, 1)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        gl.disable(gl.SCISSOR_TEST)
+      }
     }
     frame = requestAnimationFrame(paint)
     return () => { cancelAnimationFrame(frame); observer.disconnect(); gl.deleteTexture(texture); gl.deleteBuffer(buffer); gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment) }
@@ -301,8 +315,9 @@ export default function CRTMachine({ route, directory, directories, allWork, fea
 
   const homeBox = (x, y, w, h) => box(252 + x * 760 / WIDTH, 145 + y * 475 / HEIGHT, w * 760 / WIDTH, h * 475 / HEIGHT)
   const scrollBy = delta => setScrollState(previous => ({ key: scrollKey, value: Math.max(0, Math.min(maxScroll, (previous.key === scrollKey ? previous.value : 0) + delta)) }))
-  return <div className="crt-machine" aria-label="Portfolio terminal">
+  return <div className="crt-machine" aria-label="Portfolio terminal"><div className="crt-machine-stage">
     <canvas ref={canvasRef} className="crt-machine-canvas" aria-hidden="true" />
+    <span className="crt-machine-bolt is-top-left" aria-hidden="true" /><span className="crt-machine-bolt is-top-right" aria-hidden="true" /><span className="crt-machine-bolt is-bottom-left" aria-hidden="true" /><span className="crt-machine-bolt is-bottom-right" aria-hidden="true" />
     <div className="crt-machine-controls">
       {MODES.map((item, i) => <a key={item.id} className="crt-machine-hit" style={box(51, 146 + i * 90, 144, 80)} href={`#${item.id}`} aria-label={item.label} aria-current={route.mode === item.id ? 'page' : undefined} />)}
       <button className="crt-machine-hit" style={box(51, 516, 144, 63)} onClick={onToggleCrt} aria-label="Toggle CRT filter" aria-pressed={crtEnabled} />
@@ -336,5 +351,5 @@ export default function CRTMachine({ route, directory, directories, allWork, fea
       {route.mode === 'work' && <h1>{selectedDirectory.label} work archive</h1>}
       {route.mode === 'elsewhere' && <h1>External links</h1>}
     </div>
-  </div>
+  </div></div>
 }

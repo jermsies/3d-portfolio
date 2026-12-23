@@ -588,3 +588,10 @@ html, body, .gallery-stage, .gallery-progress { scrollbar-color: #8d7138 #11100c
 html::-webkit-scrollbar, body::-webkit-scrollbar, .gallery-stage::-webkit-scrollbar, .gallery-progress::-webkit-scrollbar { width: 12px; height: 12px; }
 html::-webkit-scrollbar-track, body::-webkit-scrollbar-track, .gallery-stage::-webkit-scrollbar-track, .gallery-progress::-webkit-scrollbar-track { background: #11100c; border-left: 1px solid #473d2c; }
 html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .gallery-stage::-webkit-scrollbar-thumb, .gallery-progress::-webkit-scrollbar-thumb { border: 2px solid #11100c; background: #8d7138; box-shadow: inset 1px 0 #c1a260; }
+
+/* The native layout at narrow widths uses the same casing with a clean signal when CRT is off. */
+body:has(.machine-page.is-crt-off)::after { display: none; }
+.is-crt-off .display-screen { background: #080908; }
+.is-crt-off .screen-home { background: none; }
+.is-crt-off .home-copy h1, .is-crt-off .machine-brand strong, .is-crt-off .utility-lcd strong { text-shadow: none; }
+.is-crt-off .home-feature-image::after { display: none; }

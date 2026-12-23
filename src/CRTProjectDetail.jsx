@@ -146,7 +146,20 @@ export default function CRTProjectDetail({ project, directory, index, total, pre
       if (time - lastPaint < 40 || document.visibilityState === 'hidden') return
       lastPaint = time
       gl.uniform1f(uniforms.time, reducedMotion ? 0 : time * .001)
+      gl.uniform1f(uniforms.on, 0)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      if (crtEnabled) {
+        gl.enable(gl.SCISSOR_TEST)
+        gl.scissor(
+          Math.round(35 / W * canvas.width),
+          Math.round((H - 97 - 540) / H * canvas.height),
+          Math.round(1196 / W * canvas.width),
+          Math.round(540 / H * canvas.height),
+        )
+        gl.uniform1f(uniforms.on, 1)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        gl.disable(gl.SCISSOR_TEST)
+      }
     }
     frame = requestAnimationFrame(paint)
     return () => { cancelAnimationFrame(frame); observer.disconnect(); gl.deleteTexture(texture); gl.deleteBuffer(buffer); gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment) }

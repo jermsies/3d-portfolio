@@ -187,7 +187,7 @@ export default function App() {
   const projectDirectory = project ? directories.slice(1).find(item => item.items.includes(project))?.path || 'WORK' : 'WORK'
   const currentDirectory = directories.find(item => item.id === directory) || directories[0]
 
-  return <div className={`machine-page${shaderUnavailable ? ' is-crt-fallback' : ''}`}>
+  return <div className={`machine-page${shaderUnavailable ? ' is-crt-fallback' : ''}${crtEnabled ? '' : ' is-crt-off'}`}>
     {wideScreen && !route.proof && !shaderUnavailable ? <CRTMachine route={route} directory={directory} directories={directories} allWork={allWork} featuredWork={featuredWork} crtEnabled={crtEnabled} onToggleCrt={() => setCrtEnabled(value => !value)} onSelectDirectory={openDirectory} onCycleMode={cycleMode} onUnavailable={fallBackFromShader} /> :
     <div className="machine-shell">
       <header className="machine-top"><Screw /><div className="machine-brand"><span>JT—01 / RECOVERED MEMORY SYSTEM</span><strong>JERMAINE TANG</strong></div><div className="machine-top-vents" aria-hidden="true" /><div className="machine-on"><i /> POWER ON</div><Screw /></header>

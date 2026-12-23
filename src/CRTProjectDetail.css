@@ -1,5 +1,5 @@
-.crt-detail-dialog { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #020303; color: #eadbb8; }
-.crt-detail-dialog::backdrop { background: #020303; }
+.crt-detail-dialog { position: fixed; top: 50%; left: 50%; width: min(1560px, calc(100vw - 110px), calc(177.778dvh - 195.556px)); height: auto; aspect-ratio: 16 / 9; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; transform: translate(-50%, -50%); border: 0; background: #020303; color: #eadbb8; box-shadow: 0 0 0 4px #090b09, 0 0 0 9px #5a5549, 0 0 0 11px #191b18, 0 0 0 18px #303129, 0 24px 70px #000; }
+.crt-detail-dialog::backdrop { background: radial-gradient(circle, #1b1d16 1px, transparent 1.5px) 0 0 / 22px 22px, #050605; }
 .crt-detail-canvas { display: block; width: 100%; height: 100%; }
 .crt-detail-hit { position: absolute; display: block; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; }
 .crt-detail-hit:hover, .crt-detail-hit:focus-visible { outline: 2px solid #f3d46e; outline-offset: -2px; }
@@ -11,3 +11,5 @@
 .crt-detail-media .gallery-toolbar { min-height: 51px; padding: 9px 0; }
 .crt-detail-media .gallery-progress { padding-bottom: 5px; }
 .crt-detail-copy-a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body:has(.crt-detail-dialog[open])::after { display: none; }
+@media (max-width: 1100px) { .crt-detail-dialog { width: min(calc(100vw - 56px), calc(177.778dvh - 99.556px)); } }
