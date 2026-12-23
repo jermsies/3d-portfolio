@@ -146,26 +146,18 @@ export default function CRTProjectDetail({ project, directory, index, total, pre
       if (time - lastPaint < 40 || document.visibilityState === 'hidden') return
       lastPaint = time
       gl.uniform1f(uniforms.time, reducedMotion ? 0 : time * .001)
-      gl.uniform1f(uniforms.on, 0)
+      // The CSS housing is outside the canvas. Process the whole digital UI;
+      // gallery images and playable media sit in DOM layers above it.
+      gl.uniform1f(uniforms.on, crtEnabled ? 1 : 0)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-      if (crtEnabled) {
-        gl.enable(gl.SCISSOR_TEST)
-        gl.scissor(
-          Math.round(35 / W * canvas.width),
-          Math.round((H - 97 - 540) / H * canvas.height),
-          Math.round(1196 / W * canvas.width),
-          Math.round(540 / H * canvas.height),
-        )
-        gl.uniform1f(uniforms.on, 1)
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-        gl.disable(gl.SCISSOR_TEST)
-      }
     }
     frame = requestAnimationFrame(paint)
     return () => { cancelAnimationFrame(frame); observer.disconnect(); gl.deleteTexture(texture); gl.deleteBuffer(buffer); gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment) }
   }, [project, directory, index, total, media, source, videoSource, crtEnabled, onUnavailable])
 
   return <dialog ref={dialogRef} className="crt-detail-dialog" aria-labelledby="crt-detail-title" onCancel={event => { event.preventDefault(); onDismiss() }}>
+    <span className="crt-machine-bolt is-top-left" aria-hidden="true" /><span className="crt-machine-bolt is-top-right" aria-hidden="true" /><span className="crt-machine-bolt is-bottom-left" aria-hidden="true" /><span className="crt-machine-bolt is-bottom-right" aria-hidden="true" />
+    <div className="crt-detail-stage">
     <canvas ref={canvasRef} className="crt-detail-canvas" aria-hidden="true" />
     <button type="button" className="crt-detail-hit" style={box(1110, 41, 121, 32)} onClick={onDismiss} aria-label="Back to archive" autoFocus />
     <div className="crt-detail-media" style={box(55, 120, 745, 501)}>
@@ -177,5 +169,6 @@ export default function CRTProjectDetail({ project, directory, index, total, pre
     {videoSource && <a ref={secondaryLinkRef} className="crt-detail-hit" style={box(860, 557, 344, 24)} href={project.url} target="_blank" rel="noopener noreferrer" aria-label="View original portfolio" />}
     <a className="crt-detail-hit" style={box(45, 648, 160, 36)} href={`#project/${previousId}`} aria-label="Previous file" />
     <a className="crt-detail-hit" style={box(1072, 648, 160, 36)} href={`#project/${nextId}`} aria-label="Next file" />
+    </div>
   </dialog>
 }

@@ -1,5 +1,8 @@
-.crt-detail-dialog { position: fixed; top: 50%; left: 50%; width: min(1560px, calc(100vw - 110px), calc(177.778dvh - 195.556px)); height: auto; aspect-ratio: 16 / 9; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; transform: translate(-50%, -50%); border: 0; background: #020303; color: #eadbb8; box-shadow: 0 0 0 4px #090b09, 0 0 0 9px #5a5549, 0 0 0 11px #191b18, 0 0 0 18px #303129, 0 24px 70px #000; }
+.crt-detail-dialog { position: fixed; inset: auto; top: 50%; left: 50%; width: max-content; height: auto; max-width: none; max-height: none; margin: 0; padding: 18px; overflow: visible; transform: translate(-50%, -50%); border: 3px solid #77715f; border-radius: 19px; background: linear-gradient(135deg, #3a3c32, #191c17 18%, #303229 58%, #11130f 82%, #4a4a3d); color: #eadbb8; box-shadow: inset 0 2px 0 #a69d83, inset 0 -5px 7px #070906, 0 0 0 3px #080a08, 0 24px 75px #000; }
+.crt-detail-dialog::before { position: absolute; inset: 8px; border: 1px solid #706d59; border-radius: 10px; content: ''; pointer-events: none; }
+.crt-detail-dialog::after { position: absolute; top: 6px; left: 34%; width: 32%; height: 7px; border: 1px solid #090b09; background: repeating-linear-gradient(90deg, #090b09 0 5px, #77715e 5px 8px); content: ''; pointer-events: none; }
 .crt-detail-dialog::backdrop { background: radial-gradient(circle, #1b1d16 1px, transparent 1.5px) 0 0 / 22px 22px, #050605; }
+.crt-detail-stage { position: relative; width: min(1560px, calc(100vw - 100px), calc(177.778dvh - 177.778px)); aspect-ratio: 16 / 9; background: #020303; box-shadow: 0 0 0 3px #090b09, 0 0 0 5px #666455, inset 0 0 0 2px #000; }
 .crt-detail-canvas { display: block; width: 100%; height: 100%; }
 .crt-detail-hit { position: absolute; display: block; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; }
 .crt-detail-hit:hover, .crt-detail-hit:focus-visible { outline: 2px solid #f3d46e; outline-offset: -2px; }
@@ -12,4 +15,4 @@
 .crt-detail-media .gallery-progress { padding-bottom: 5px; }
 .crt-detail-copy-a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 body:has(.crt-detail-dialog[open])::after { display: none; }
-@media (max-width: 1100px) { .crt-detail-dialog { width: min(calc(100vw - 56px), calc(177.778dvh - 99.556px)); } }
+@media (max-width: 1100px) { .crt-detail-dialog { padding: 11px; } .crt-detail-stage { width: min(calc(100vw - 60px), calc(177.778dvh - 106.667px)); } .crt-detail-dialog::after { height: 4px; } }
